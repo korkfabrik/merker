@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.1.7
+
+Die Filter auf der Startseite (Wichtig, Überfällig, Diese Woche) sind einzelne Knöpfe mit Abstand statt einer zusammenhängenden Leiste. Der aktive Filter ist in der Akzentfarbe hinterlegt. Die Filter haben 10px Ecken statt Pillenform.
+
 ## Version 1.1.6
 
 Antippen von "❗ Wichtig" springt nicht mehr in den Titel und öffnet keine Tastatur. Wer gerade im Titel tippt, behält die Tastatur.

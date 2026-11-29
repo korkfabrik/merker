@@ -1491,7 +1491,7 @@ body:has(#fab:not([hidden])) #content {
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
-  gap: 4px;
+  gap: 8px;
   padding: 8px 10px 0;
   align-items: center;
 }
@@ -1503,7 +1503,7 @@ body:has(#fab:not([hidden])) #content {
 .filter-chip {
   flex: none;
   border: 1px solid var(--outline);
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   background: transparent;
   color: var(--on-surface);
   font: inherit;
@@ -2045,31 +2045,27 @@ body:has(#fab:not([hidden])) #content {
 .sheet-head-edit .sheet-band-name {
   flex: 1;
 }
+/* Filter auf der Startseite als einzelne Knöpfe mit Abstand (Wichtig, Überfällig, Diese Woche) */
 .filter-seg {
   flex: 0 1 auto;
   min-width: 0;
   display: inline-flex;
-  border: 1px solid var(--outline);
-  border-radius: 10px;
-  overflow: hidden;
+  gap: 6px;
 }
 
 .filter-seg .filter-chip {
   min-height: 36px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 0;
+  padding: 0 10px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-card);
   background: transparent;
   color: var(--on-surface);
 }
 
-.filter-seg .filter-chip + .filter-chip {
-  border-left: 1px solid var(--outline);
-}
-
 .filter-seg .filter-chip[aria-pressed='true'] {
-  background: var(--primary);
-  color: var(--on-primary);
+  border-color: var(--primary-container);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
   font-weight: 600;
 }
 

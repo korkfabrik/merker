@@ -28,6 +28,13 @@ const ok = (name) => console.log('OK  ', name);
 
   await page.goto(APP);
   await page.waitForSelector('.list-tile');
+
+  // 0. Filter auf der Startseite als einzelne Knöpfe: jeder mit eigenem Rahmen und 10px Ecken, Abstand dazwischen
+  const chips = await page.locator('.filter-seg .filter-chip').evaluateAll((els) => els.map((e) => { const st = getComputedStyle(e); const r = e.getBoundingClientRect(); return { radius: st.borderTopLeftRadius, border: st.borderTopWidth, left: r.left, right: r.right }; }));
+  assert.equal(chips.length, 3);
+  assert.ok(chips.every((c) => c.radius === '10px' && c.border === '1px'), JSON.stringify(chips));
+  assert.ok(chips[1].left - chips[0].right >= 4 && chips[2].left - chips[1].right >= 4, 'kein Abstand zwischen den Filtern');
+  ok('Filter als einzelne Knöpfe mit Abstand');
   await page.locator('.list-tile', { hasText: 'Haushalt' }).click();
   await page.locator('li.swipe', { hasText: 'Lang' }).locator('.item-title').click();
   await page.waitForSelector('.sheet .check-row');
