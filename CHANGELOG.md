@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.1.8
+
+Als installierte App lässt sich Merker nicht mehr zoomen, auch auf dem iPad: kein Aufziehen mit zwei Fingern, kein Doppeltipp-Zoom und kein automatisches Hineinzoomen beim Antippen eines Eingabefelds. Im normalen Browser bleibt Zoomen möglich.
+
 ## Version 1.1.7
 
 Die Filter auf der Startseite (Wichtig, Überfällig, Diese Woche) sind einzelne Knöpfe mit Abstand statt einer zusammenhängenden Leiste. Der aktive Filter ist in der Akzentfarbe hinterlegt. Die Filter haben 10px Ecken statt Pillenform.

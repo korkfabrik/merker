@@ -13,6 +13,23 @@
   }
 })();
 
+// Als installierte App (auch auf dem iPad) nicht zoomen: kein Aufziehen mit zwei Fingern, kein Doppeltipp-Zoom,
+// kein automatisches Hineinzoomen beim Antippen eines Eingabefelds. Im normalen Browser bleibt Zoomen möglich.
+(function () {
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (!standalone) return;
+  document.documentElement.classList.add('no-zoom');
+  var viewport = document.querySelector('meta[name=viewport]');
+  if (viewport && !/maximum-scale/.test(viewport.getAttribute('content'))) {
+    viewport.setAttribute('content', viewport.getAttribute('content') + ', maximum-scale=1, user-scalable=no');
+  }
+  // Safari auf iPhone und iPad beachtet user-scalable=no nicht. Die Zwei-Finger-Geste kommt dort als gesture-Ereignis.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (type) {
+    document.addEventListener(type, function (event) { event.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('touchmove', function (event) { if (event.touches && event.touches.length > 1) event.preventDefault(); }, { passive: false });
+})();
+
 (function () {
   try {
     var saved = JSON.parse(localStorage.getItem('merker.accentCss') || 'null');

@@ -27,6 +27,11 @@
   --radius-card: 10px;
 }
 
+/* Installierte App: kein Doppeltipp-Zoom (boot.js setzt die Klasse nur im App-Modus) */
+:root.no-zoom {
+  touch-action: manipulation;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
