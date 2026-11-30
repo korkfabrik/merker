@@ -81,6 +81,9 @@ const ok = (name) => console.log('OK  ', name);
     watchForUpdates(reg);
   });
   await page.waitForSelector('.update-bar', { timeout: 5000 });
+  // Hinweis unten (über dem Plus-Knopf), nicht oben
+  const bar = await page.locator('.update-bar').boundingBox();
+  assert.ok(bar.y > 860 / 2, `Update-Hinweis sitzt oben (y=${bar.y})`);
   await page.locator('.update-close').click();
   await page.waitForSelector('.update-bar', { state: 'detached' });
   await page.evaluate(() => {
@@ -89,7 +92,7 @@ const ok = (name) => console.log('OK  ', name);
     reg.handlers.forEach((fn) => fn());
   });
   await page.waitForSelector('.update-bar', { timeout: 5000 });
-  ok('Update-Hinweis erscheint nach × beim nächsten Update wieder');
+  ok('Update-Hinweis unten, erscheint nach × beim nächsten Update wieder');
 
   // 5. Keine Pillenform: Knopf auf der Fehlerseite und auf der Diagnoseseite
   await page.evaluate(() => window.__merkerFatal('Test'));

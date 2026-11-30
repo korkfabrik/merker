@@ -2106,8 +2106,23 @@ body:has(#fab:not([hidden])) #content {
   border-top: 0;
 }
 
-body:has(#fab:not([hidden])) .snackbar {
+body:has(#fab:not([hidden])) .snackbar,
+body:has(#fab:not([hidden])) .update-bar {
   bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+/* Steht der Update-Hinweis unten, sitzt eine Snackbar darüber */
+body:has(.update-bar) .snackbar {
+  bottom: calc(var(--bottom-ui, 0px) + 80px + env(safe-area-inset-bottom));
+}
+
+body:has(#fab:not([hidden])):has(.update-bar) .snackbar {
+  bottom: calc(156px + env(safe-area-inset-bottom));
+}
+
+/* Bei offenem Dialog kein Update-Hinweis über den Knöpfen unten, er kommt nach dem Schließen wieder */
+body:has(.sheet-root) .update-bar {
+  display: none;
 }
 
 
@@ -2958,9 +2973,10 @@ mark.hit {
 }
 
 /* Hinweis auf neue Version */
+/* Hinweis auf eine neue Version: unten wie die Snackbar, über dem Plus-Knopf */
 .update-bar {
   position: fixed;
-  top: calc(8px + env(safe-area-inset-top));
+  bottom: calc(var(--bottom-ui, 0px) + 16px + env(safe-area-inset-bottom));
   left: 50%;
   z-index: 40;
   width: min(420px, calc(100% - 32px));
@@ -3013,7 +3029,7 @@ mark.hit {
 
 @keyframes update-in {
   from {
-    transform: translate(-50%, -16px);
+    transform: translate(-50%, 16px);
     opacity: 0;
   }
 }

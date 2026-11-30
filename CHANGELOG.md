@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.1.10
+
+Der Hinweis "Version … verfügbar" steht unten statt oben, an der Stelle der Snackbar und über dem Plus-Knopf. Kommt gleichzeitig eine Meldung, sitzt sie darüber. Bei offenem Dialog ist der Hinweis ausgeblendet und kommt nach dem Schließen wieder.
+
 ## Version 1.1.9
 
 Tab springt in Neue Aufgabe und Bearbeiten nur zwischen den Eingabefeldern (Titel, Fälligkeit, Unteraufgabe, Beschreibung, dann wieder Titel), wie auf dem iPad. Am PC hält Tab nicht mehr an jedem Knopf und zählt das Datumsfeld als einen Schritt. Auf großen Ansichten (Tablet, PC) ist das Feld Beschreibung von Anfang an höher, weil es sich auf dem iPad nicht aufziehen lässt.
