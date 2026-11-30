@@ -632,6 +632,13 @@ body {
   transform: translateX(20px) scale(1.2);
 }
 
+/* Große Ansicht (Tablet, PC): Beschreibung von Anfang an höher. Auf dem iPad lässt sich das Feld nicht aufziehen. */
+@media (min-width: 700px) {
+  .sheet textarea.field-input[name='description'] {
+    min-height: 180px;
+  }
+}
+
 .date-row {
   position: relative;
   display: flex;

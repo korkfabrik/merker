@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.1.9
+
+Tab springt in Neue Aufgabe und Bearbeiten nur zwischen den Eingabefeldern (Titel, Fälligkeit, Unteraufgabe, Beschreibung, dann wieder Titel), wie auf dem iPad. Am PC hält Tab nicht mehr an jedem Knopf und zählt das Datumsfeld als einen Schritt. Auf großen Ansichten (Tablet, PC) ist das Feld Beschreibung von Anfang an höher, weil es sich auf dem iPad nicht aufziehen lässt.
+
 ## Version 1.1.8
 
 Als installierte App lässt sich Merker nicht mehr zoomen, auch auf dem iPad: kein Aufziehen mit zwei Fingern, kein Doppeltipp-Zoom und kein automatisches Hineinzoomen beim Antippen eines Eingabefelds. Im normalen Browser bleibt Zoomen möglich.

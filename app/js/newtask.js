@@ -1,5 +1,5 @@
 // "Neue Aufgabe" von der Startseite: Titel, Liste, Priorität, Datum, Beschreibung. Liegt als Bottom Sheet über der Seite.
-import { h, icon } from './ui.js';
+import { h, icon, tabThroughFields } from './ui.js';
 import { withPrio, stripPrio, isCompleted, addChecklistLine, setRecurrence } from './rules.js';
 import { recurrenceButton } from './recurfield.js';
 import { completeWithUndo, addManyWithUndo } from './actions.js';
@@ -250,6 +250,7 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
     descriptionField,
   );
   const root = h('div', { class: 'sheet-root' }, h('div', { class: 'sheet-scrim', onclick: () => close() }), form);
+  tabThroughFields(form, () => [title, due, subInput, description]);
 
   // Eine Auswahl über dem Dialog (z. B. Wiederholen) kehrt per Zurück hierher zurück, dann bleibt der Dialog offen.
   const onPop = () => {

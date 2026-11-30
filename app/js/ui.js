@@ -66,3 +66,17 @@ export function icon(name, size = 24) {
 export function emptyState(text) {
   return h('p', { class: 'empty' }, text);
 }
+
+// Tab springt in einem Dialog nur zwischen den Eingabefeldern (wie auf dem iPad), nicht durch jeden Knopf.
+// Ein Datumsfeld zählt als ein Schritt, auch wenn der Browser am PC Tag, Monat und Jahr einzeln anspringen würde.
+// Nach dem letzten Feld geht es wieder zum ersten. Steht der Fokus auf einem Knopf, bleibt Tab wie gewohnt.
+export function tabThroughFields(container, getFields) {
+  container.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const fields = getFields().filter((el) => el && el.isConnected && !el.disabled && el.getClientRects().length > 0);
+    const at = fields.indexOf(document.activeElement);
+    if (at < 0 || fields.length < 2) return;
+    event.preventDefault();
+    fields[(at + (event.shiftKey ? -1 : 1) + fields.length) % fields.length].focus();
+  });
+}
