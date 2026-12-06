@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.2.0
+
+Neu: Weit nach rechts wischen (über die Hälfte) öffnet ein kleines Fenster für ein neues Datum, mit derselben Schnellwahl wie im Dialog (Keine, Heute, Morgen, 1 bis 3 Wochen, Monate, Jahre) und einem Kalender-Symbol für ein freies Datum. Die Zeile wird dabei gelb mit Kalender. Erledigen löst bei offenen Aufgaben mit Datum-Funktion schon ab einem Viertel aus. Rückgängig setzt das alte Datum zurück.
+
 ## Version 1.1.10
 
 Der Hinweis "Version … verfügbar" steht unten statt oben, an der Stelle der Snackbar und über dem Plus-Knopf. Kommt gleichzeitig eine Meldung, sitzt sie darüber. Bei offenem Dialog ist der Hinweis ausgeblendet und kommt nach dem Schließen wieder.

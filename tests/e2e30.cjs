@@ -56,7 +56,7 @@ const plus = (days) => { const d = new Date(); d.setDate(d.getDate() + days); re
 
   // 4. Vibrieren
   await page.evaluate(() => (window.__vib = []));
-  await swipe(page.locator('li.swipe', { hasText: 'Brot' }), 0.7);
+  await swipe(page.locator('li.swipe', { hasText: 'Brot' }), 0.45);
   await page.waitForFunction(() => window.__vib.includes(15), null, { timeout: 5000 });
   const vib = await page.evaluate(() => window.__vib);
   assert.ok(vib.includes(8) && vib.includes(15), JSON.stringify(vib));

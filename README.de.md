@@ -20,7 +20,7 @@ Merker ist eine kleine Web-App (PWA), die direkt auf deinem Home-Assistant-Serve
 ## Funktionen
 
 - **Fällig über alle Listen:** Überfälliges, Heute und diese Woche auf der Startseite, mit Filtern für Wichtig, Überfällig und Diese Woche. Wochenansicht nach Kalenderwoche.
-- **Wischen:** nach rechts erledigen, nach links in eine andere Liste verschieben, löschen oder das Datum ändern (einstellbar), mit Rückgängig.
+- **Wischen:** nach rechts erledigen, lang nach rechts ein neues Datum wählen (in 1 bis 3 Wochen, Monaten, Jahren oder per Kalender). Nach links in eine andere Liste verschieben, löschen oder das Datum ändern (einstellbar), mit Rückgängig.
 - **Unteraufgaben, Wiederholung, Priorität:** als normaler Text in der Beschreibung gespeichert und deshalb auch in Home Assistant lesbar (Checkliste `- [ ]`, `🔁 wöchentlich`, `❗` vor dem Titel).
 - **Einkaufsansicht:** Liste als Einkaufsliste markieren und große Kacheln mit Bildern bekommen, sortiert nach Abteilung im Laden. Zuletzt Gekauftes ist einen Tipp entfernt. Eigene Bilder und Abteilungen gelten auf allen Geräten desselben HA-Benutzers.
 - **Offline:** zeigt ohne Verbindung den letzten Stand und sammelt Änderungen, bis Home Assistant wieder erreichbar ist.
@@ -70,7 +70,7 @@ Für ein Update die Dateien ersetzen. Merker zeigt dann "Version … verfügbar"
 
 ## Entwicklung
 
-Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 43 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
+Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 44 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
 
 ## Lizenz
 

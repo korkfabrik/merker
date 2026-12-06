@@ -60,7 +60,7 @@ Einmal pro Umgebung: `npm run setup` (installiert Playwright und Chromium).
 - Segmentleisten statt Dropdowns, wo es wenige Optionen sind. Auswahl mit mehr Optionen als Fenster von unten (`pickChoice`, `pickList`, `openPicker` in `js/picker.js`).
 - Hell, dunkel und Gerät. Dunkle Regeln immer doppelt: `@media (prefers-color-scheme: dark)` mit `:where(:root:not([data-theme='light']))` und `:where(:root[data-theme='dark'])`.
 - Snackbar über dem Plus-Knopf, bei offenem Dialog oben. "Erledigt: Titel" einzeilig mit … gekürzt.
-- Wischen: rechts erledigen. Links nach Einstellung verschieben, löschen oder Datum. Über die Hälfte nach links löscht (abschaltbar), die normale Aktion links dann ab einem Viertel.
+- Wischen: rechts erledigen. Über die Hälfte nach rechts (offene Aufgaben mit Datum-Funktion) öffnet ein Fenster mit der Schnellwahl fürs Datum, Erledigen dann ab einem Viertel. Links nach Einstellung verschieben, löschen oder Datum. Über die Hälfte nach links löscht (abschaltbar), die normale Aktion links dann ab einem Viertel.
 - Einkaufsansicht (Liste in den Einstellungen als Einkaufsliste markiert, nur auf dem Gerät, keine automatische Erkennung über den Namen): Kacheln wie Bring!, 3 oder 4 pro Reihe, Abteilungen in Ladenreihenfolge, "Zuletzt gekauft" einklappbar, langes Drücken für Menge, Notiz, Abteilung, Bild. Kein "Einkauf fertig"-Knopf, kein Zählen von Häufigkeiten.
 - App-Symbol: zwei gestapelte Karten mit Haken. Kurzbefehle am Symbol: "Neue Aufgabe" und "Einkaufsliste".
 

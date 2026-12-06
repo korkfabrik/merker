@@ -4,7 +4,7 @@ import { sortByMode, sortItems, SORT_MODES, isCompleted, isOverdue, isPrio, form
 import { itemPath } from '../router.js';
 import { isTemporaryUid } from '../repository.js';
 import { attachSwipe } from '../swipe.js';
-import { completeWithUndo, moveWithUndo, canMove, clearCompletedWithUndo, snoozeWithUndo, deleteWithUndo } from '../actions.js';
+import { completeWithUndo, moveWithUndo, canMove, clearCompletedWithUndo, snoozeWithUndo, deleteWithUndo, rescheduleWithUndo } from '../actions.js';
 import { attachReorder } from '../reorder.js';
 import { errorText } from '../repository.js';
 import { hueStyle, getListSort, setListSort, getSwipeLeft, getSwipeFarDelete } from '../settings.js';
@@ -173,10 +173,18 @@ export function itemRow(item, list, ctx, now, opts = {}) {
     if (onLeft && leftMode !== 'move') row.classList.add(`left-${leftMode}`);
     // Ganz weit nach links: löschen (nach Einstellung, nur wenn links nicht ohnehin löscht)
     const onFarLeft = leftMode !== 'delete' && list.features.remove && getSwipeFarDelete() ? () => deleteWithUndo(ctx, list, item) : undefined;
+    // Ganz weit nach rechts: neues Datum über die Schnellwahl (nur offene Aufgaben in Listen mit Datum)
+    const onFarRight =
+      list.features.dueDate && !done
+        ? async () => {
+            if (!(await rescheduleWithUndo(ctx, list, item))) throw new Error('unchanged'); // Zeile federt zurück
+          }
+        : undefined;
     attachSwipe(row, content, {
       onRight: () => completeWithUndo(ctx, list, item, !done),
       onLeft,
       onFarLeft,
+      onFarRight,
     });
     // Lange drücken (Handy) oder Rechtsklick (PC): neues Datum ohne den Dialog
     if (list.features.dueDate && !done) attachLongPress(row, () => snoozeWithUndo(ctx, list, item).catch(() => {}));

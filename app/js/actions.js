@@ -1,8 +1,9 @@
 // Gemeinsame Aktionen mit Meldung und "Rückgängig". Genutzt von der Wischgeste und vom Bearbeiten-Dialog.
 // Die zurückgegebenen Versprechen schlagen bei einem Fehler fehl, die Fehlermeldung wird hier schon gezeigt.
 import { parseDue, dueValue, withTimeOf, getRecurrence, nextDue, resetForRepeat, formatDue, formatDay, stripPrio, moveLosses } from './rules.js';
-import { pickList, pickChoice } from './picker.js';
-import { quickDay } from './quickdates.js';
+import { pickList, pickChoice, openPicker } from './picker.js';
+import { quickDay, quickOptions } from './quickdates.js';
+import { h, icon } from './ui.js';
 import { errorText } from './repository.js';
 import { t } from './i18n.js';
 
@@ -254,6 +255,28 @@ export async function snoozeWithUndo({ repo, toast }, list, item) {
   );
   if (!choice) return false;
   const next = choice === 'pick' ? await askDate(before) : quickDay(choice) || null;
+  return setDueWithUndo({ repo, toast }, list, item, next, before);
+}
+
+// Langes Wischen nach rechts: neues Datum über dieselbe Schnellwahl wie im Dialog (Keine, Heute, Morgen, 1 bis 3 Wochen,
+// Monate, Jahre). Das Kalender-Symbol am Ende öffnet den Kalender für ein freies Datum. Liefert true, wenn sich das Datum geändert hat.
+export async function rescheduleWithUndo({ repo, toast }, list, item) {
+  const before = parseDue(item.due)?.date ?? null;
+  const choice = await openPicker(t('snooze.title', { title: stripPrio(item.summary) || item.summary }), (close) => [
+    h(
+      'div',
+      { class: 'reschedule-chips', role: 'group', 'aria-label': t('quick.label') },
+      quickOptions().map((option) => h('button', { class: 'quick-chip press', type: 'button', title: option.title, onclick: () => close({ value: option.value() }) }, option.label)),
+      h('button', { class: 'quick-chip reschedule-pick press', type: 'button', title: t('snooze.pick'), 'aria-label': t('snooze.pick'), onclick: () => close({ pick: true }) }, icon('calendar', 20)),
+    ),
+  ]);
+  if (!choice) return false;
+  const next = choice.pick ? await askDate(before) : choice.value || null;
+  return setDueWithUndo({ repo, toast }, list, item, next, before);
+}
+
+// Neues Datum speichern (Uhrzeit bleibt), mit Meldung und Rückgängig. undefined = abgebrochen.
+async function setDueWithUndo({ repo, toast }, list, item, next, before) {
   if (next === undefined || next === before) return false;
   try {
     await repo.updateItem(list.id, item.uid, { due: withTimeOf(next, item.due) });

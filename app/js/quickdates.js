@@ -31,22 +31,29 @@ export function quickIn(n, unit, base = new Date()) {
   return iso(d);
 }
 
+// Die Schnellwahl als Liste: Keine, Heute, Morgen, 1 bis 3 Wochen, Monate, Jahre.
+// value() liefert das Datum (JJJJ-MM-TT, leer = kein Datum), title den Tag zum Anzeigen. Für Dialog und Wisch-Fenster.
+export function quickOptions() {
+  const later = (n, unit, label) => ({ label, value: () => quickIn(n, unit), title: formatDay(quickIn(n, unit)) });
+  return [
+    { label: t('quick.none'), value: () => '', title: t('quick.noneHint') },
+    { label: t('quick.today'), value: () => quickDay('heute'), title: formatDay(quickDay('heute')) },
+    { label: t('quick.tomorrow'), value: () => quickDay('morgen'), title: formatDay(quickDay('morgen')) },
+    ...[1, 2, 3].map((n) => later(n, 'w', t('quick.weeks', { n }))),
+    ...[1, 2, 3].map((n) => later(n, 'm', t('quick.months', { n }))),
+    ...[1, 2, 3].map((n) => later(n, 'y', t('quick.years', { n }))),
+  ];
+}
+
 export function quickDates(input) {
   const set = (value) => {
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
   };
-  const chip = (label, value, title) => h('button', { class: 'quick-chip press', type: 'button', title, onclick: () => set(value()) }, label);
-  const later = (n, unit, label) => chip(label, () => quickIn(n, unit), formatDay(quickIn(n, unit)));
   return h(
     'div',
     { class: 'quick-dates', role: 'group', 'aria-label': t('quick.label') },
-    chip(t('quick.none'), () => '', t('quick.noneHint')),
-    chip(t('quick.today'), () => quickDay('heute'), formatDay(quickDay('heute'))),
-    chip(t('quick.tomorrow'), () => quickDay('morgen'), formatDay(quickDay('morgen'))),
-    ...[1, 2, 3].map((n) => later(n, 'w', t('quick.weeks', { n }))),
-    ...[1, 2, 3].map((n) => later(n, 'm', t('quick.months', { n }))),
-    ...[1, 2, 3].map((n) => later(n, 'y', t('quick.years', { n }))),
+    quickOptions().map((option) => h('button', { class: 'quick-chip press', type: 'button', title: option.title, onclick: () => set(option.value()) }, option.label)),
   );
 }

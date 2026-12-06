@@ -3344,7 +3344,37 @@ mark.hit {
   color: var(--bg);
 }
 
-.swipe.swipe-far::after {
+.swipe.swipe-far.swipe-left::after {
   --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z'/%3E%3C/svg%3E");
   opacity: 1;
+}
+
+/* Ganz weit nach rechts: neues Datum (Kalender statt Häkchen, eigene Farbe) */
+.swipe.swipe-far.swipe-right {
+  background: var(--move-container);
+  color: var(--on-move-container);
+}
+
+.swipe.swipe-far.swipe-right::before {
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM7 12h5v5H7z'/%3E%3C/svg%3E");
+}
+
+/* Fenster nach langem Wischen nach rechts: Schnellwahl als umbrechende Knöpfe, Kalender-Symbol am Ende */
+.reschedule-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.reschedule-chips .quick-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14.5px;
+}
+
+.reschedule-pick {
+  display: inline-grid;
+  place-items: center;
+  min-width: 52px;
 }

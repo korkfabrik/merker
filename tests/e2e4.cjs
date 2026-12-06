@@ -90,7 +90,7 @@ const ok = (name) => { steps.push(name); console.log('OK  ', name); };
 
   // 2. Erledigen per Wischen auf der Startseite
   let n0 = await count();
-  await swipe(rows('Milch'), 0.7);
+  await swipe(rows('Milch'), 0.45);
   let c = await lastCallAfter(n0);
   assert.deepEqual([c.service, c.data.status], ['update_item', 'completed']);
   await page.waitForFunction(() => ![...document.querySelectorAll('.due-list .item-title')].some((e) => e.textContent === 'Milch'));
@@ -178,7 +178,7 @@ const ok = (name) => { steps.push(name); console.log('OK  ', name); };
   await page.waitForSelector('.sheet', { state: 'detached' });
   assert.equal(await page.locator('.searchbar input').inputValue(), 'brot');
   n0 = await count();
-  await swipe(rows('Brotbackautomat'), 0.7);
+  await swipe(rows('Brotbackautomat'), 0.45);
   await lastCallAfter(n0);
   ok('Aus der Suche heraus: Dialog über der Suche, Wischen funktioniert');
 
@@ -259,7 +259,7 @@ const ok = (name) => { steps.push(name); console.log('OK  ', name); };
   await rows(orderBefore[0]).locator('.item-title').click();
   await sleep(200);
   assert.equal(await page.locator('.sheet').count(), 0);
-  await swipe(rows(orderBefore[0]), 0.7);
+  await swipe(rows(orderBefore[0]), 0.45);
   await sleep(500);
   assert.equal(await count(), n0);
   await page.locator('#btn-sort').click();

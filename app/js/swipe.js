@@ -1,14 +1,15 @@
 // Wischgeste auf einer Zeile, nach rechts und nach links. Funktioniert mit Touch und Maus (Pointer Events).
 // Die Zeile folgt dem Finger. Ab 40 % der Breite löst die Aktion aus, sonst federt sie zurück.
 // Ein Handler fehlt = diese Richtung ist gesperrt. Schlägt die Aktion fehl, federt die Zeile ebenfalls zurück.
-// onFarLeft: zusätzliche Aktion, wenn man weit nach links wischt (ab der Hälfte), zum Beispiel löschen.
-// Gibt es sie, löst die normale Aktion nach links schon ab 25 % aus, damit zwischen beiden genug Weg bleibt.
+// onFarLeft und onFarRight: zusätzliche Aktion, wenn man weit wischt (ab der Hälfte), zum Beispiel löschen (links)
+// oder ein neues Datum wählen (rechts). Gibt es sie, löst die normale Aktion in diese Richtung schon ab 25 % aus,
+// damit zwischen beiden genug Weg bleibt.
 const START_DISTANCE = 10; // Pixel, bevor die Richtung festgelegt wird
 const COMMIT_RATIO = 0.4;
 const FAR_RATIO = 0.5;
-const LEFT_WITH_FAR_RATIO = 0.25;
+const WITH_FAR_RATIO = 0.25;
 
-// handlers: { onRight?, onLeft?, onFarLeft? } jeweils () => Promise|void
+// handlers: { onRight?, onLeft?, onFarLeft?, onFarRight? } jeweils () => Promise|void
 export function attachSwipe(row, moving, handlers) {
   let startX = 0;
   let startY = 0;
@@ -24,7 +25,9 @@ export function attachSwipe(row, moving, handlers) {
   };
 
   // Schwelle für die normale Aktion in diese Richtung
-  const commitAt = (distance) => row.offsetWidth * (distance < 0 && handlers.onFarLeft ? LEFT_WITH_FAR_RATIO : COMMIT_RATIO);
+  const farHandler = (distance) => (distance < 0 ? handlers.onFarLeft : distance > 0 ? handlers.onFarRight : undefined);
+  const commitAt = (distance) => row.offsetWidth * (farHandler(distance) ? WITH_FAR_RATIO : COMMIT_RATIO);
+  const isFar = (distance) => Boolean(farHandler(distance)) && Math.abs(distance) > row.offsetWidth * FAR_RATIO;
 
   const reset = () => {
     row.classList.remove('swipe-armed', 'swipe-far');
@@ -34,6 +37,7 @@ export function attachSwipe(row, moving, handlers) {
   };
 
   const springBack = () => {
+    row.classList.remove('swipe-far');
     moving.classList.remove('dragging');
     moving.style.transform = '';
     moving.style.opacity = '';
@@ -69,12 +73,12 @@ export function attachSwipe(row, moving, handlers) {
       }
     }
     dx = moveX;
-    if ((dx > 0 && !handlers.onRight) || (dx < 0 && !handlers.onLeft && !handlers.onFarLeft)) dx = 0;
+    if ((dx > 0 && !handlers.onRight && !handlers.onFarRight) || (dx < 0 && !handlers.onLeft && !handlers.onFarLeft)) dx = 0;
     setDirection(dx > 0 ? 'right' : dx < 0 ? 'left' : null);
     moving.style.transform = `translateX(${dx}px)`;
     moving.style.opacity = String(Math.max(0.4, 1 - Math.abs(dx) / (row.offsetWidth * 1.4)));
     // Schwelle erreicht: kurz vibrieren und das Symbol hervorheben (einmal pro Überschreiten)
-    const far = dx < 0 && Boolean(handlers.onFarLeft) && -dx > row.offsetWidth * FAR_RATIO;
+    const far = isFar(dx);
     if (far !== row.classList.contains('swipe-far')) {
       row.classList.toggle('swipe-far', far);
       if (far) {
@@ -85,8 +89,9 @@ export function attachSwipe(row, moving, handlers) {
         }
       }
     }
-    // Ohne normale Aktion nach links zählt nur das weite Wischen
-    const armed = dx < 0 && !handlers.onLeft ? far : Math.abs(dx) > commitAt(dx);
+    // Ohne normale Aktion in diese Richtung zählt nur das weite Wischen
+    const normalHandler = dx < 0 ? handlers.onLeft : handlers.onRight;
+    const armed = !normalHandler ? far : Math.abs(dx) > commitAt(dx);
     if (armed !== row.classList.contains('swipe-armed')) {
       row.classList.toggle('swipe-armed', armed);
       if (armed) {
@@ -108,10 +113,12 @@ export function attachSwipe(row, moving, handlers) {
     suppressClick = true;
     setTimeout(() => (suppressClick = false), 80);
     if (row.hasPointerCapture?.(event.pointerId)) row.releasePointerCapture(event.pointerId);
-    const far = distance < 0 && handlers.onFarLeft && -distance > row.offsetWidth * FAR_RATIO;
+    const far = isFar(distance);
     const normal = Math.abs(distance) > commitAt(distance) && (distance > 0 ? handlers.onRight : handlers.onLeft);
     if (far || normal) {
-      const handler = far ? handlers.onFarLeft : distance > 0 ? handlers.onRight : handlers.onLeft;
+      const handler = far ? farHandler(distance) : distance > 0 ? handlers.onRight : handlers.onLeft;
+      // Weite Aktion: Farbe und Symbol bleiben stehen, solange sie läuft (zum Beispiel ein Fenster offen ist)
+      if (far) row.classList.add('swipe-far');
       moving.classList.remove('dragging');
       moving.style.transform = `translateX(${distance > 0 ? 110 : -110}%)`;
       moving.style.opacity = '0';

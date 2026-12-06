@@ -102,7 +102,7 @@ const ok = (name) => { steps.push(name); console.log('OK  ', name); };
 
   // Wischen auf der Startseite wirkt weiter
   const n0 = await count();
-  await swipe(page.locator('.due-list li.swipe').first(), 0.7);
+  await swipe(page.locator('.due-list li.swipe').first(), 0.45);
   await lastCallAfter(n0);
   ok('Wischen auf der Startseite funktioniert weiter');
 

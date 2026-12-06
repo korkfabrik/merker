@@ -62,11 +62,11 @@ const ok = (name) => console.log('OK  ', name);
   const sy = sb.y + sb.height / 2;
   const sx = sb.x + 24;
   await touch('touchStart', sx, sy);
-  for (let i = 1; i <= 5; i++) { await touch('touchMove', sx + (sb.width * 0.7 * i) / 10, sy); await sleep(20); }
+  for (let i = 1; i <= 5; i++) { await touch('touchMove', sx + (sb.width * 0.45 * i) / 10, sy); await sleep(20); }
   await page.waitForSelector('#content li.swipe .dragging');
   await echo();
   assert.ok(await page.evaluate(() => document.querySelector('#content li.swipe .dragging')?.isConnected === true), 'gewischte Zeile wurde ersetzt');
-  for (let i = 6; i <= 10; i++) { await touch('touchMove', sx + (sb.width * 0.7 * i) / 10, sy); await sleep(20); }
+  for (let i = 6; i <= 10; i++) { await touch('touchMove', sx + (sb.width * 0.45 * i) / 10, sy); await sleep(20); }
   const s0 = (await calls()).length;
   await touch('touchEnd');
   for (let i = 0; i < 100 && (await calls()).length === s0; i++) await sleep(50);
