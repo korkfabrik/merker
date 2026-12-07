@@ -1,6 +1,6 @@
 // Schnellwahl für Fälligkeiten in einer Zeile zum Wischen: Keine, Heute, Morgen, in 1 bis 3 Wochen, Monaten und Jahren.
 // Setzt das Datumsfeld und meldet die Änderung. quickDay liefert außerdem die Tage für das Datumsfenster (Wischen, langes Drücken).
-import { h } from './ui.js';
+import { h, keepTyping } from './ui.js';
 import { t } from './i18n.js';
 import { formatDay } from './rules.js';
 
@@ -52,20 +52,20 @@ export function quickDates(input) {
     input.dispatchEvent(new Event('change', { bubbles: true }));
   };
   // Wer gerade im Titel oder in der Beschreibung tippt, behält die Tastatur: Das Feld bekommt den Fokus zurück.
-  let typing = null;
-  const remember = () => {
-    const active = document.activeElement;
-    typing = active?.matches?.('input[type=text], input:not([type]), textarea') ? active : null;
-  };
-  const choose = (button, value) => {
-    set(value);
-    if (typing?.isConnected) typing.focus({ preventScroll: true });
-    else button.blur();
-    typing = null;
-  };
-  return h(
-    'div',
-    { class: 'quick-dates', role: 'group', 'aria-label': t('quick.label'), onpointerdown: remember },
-    quickOptions().map((option) => h('button', { class: 'quick-chip press', type: 'button', title: option.title, onclick: (event) => choose(event.currentTarget, option.value()) }, option.label)),
+  const group = h('div', { class: 'quick-dates', role: 'group', 'aria-label': t('quick.label') });
+  const backToTyping = keepTyping(group);
+  group.append(
+    ...quickOptions().map((option) =>
+      h('button', {
+        class: 'quick-chip press',
+        type: 'button',
+        title: option.title,
+        onclick: (event) => {
+          set(option.value());
+          backToTyping(event.currentTarget);
+        },
+      }, option.label),
+    ),
   );
+  return group;
 }

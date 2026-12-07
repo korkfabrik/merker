@@ -1,5 +1,5 @@
 // "Neue Aufgabe" von der Startseite: Titel, Liste, Priorität, Datum, Beschreibung. Liegt als Bottom Sheet über der Seite.
-import { h, icon, tabThroughFields } from './ui.js';
+import { h, icon, tabThroughFields, keepTyping } from './ui.js';
 import { withPrio, stripPrio, isCompleted, addChecklistLine, setRecurrence } from './rules.js';
 import { recurrenceButton } from './recurfield.js';
 import { completeWithUndo, addManyWithUndo } from './actions.js';
@@ -20,16 +20,14 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
   let closed = false;
   history.pushState({ n: (history.state?.n ?? 0) + 1, picker: true, newTask: true }, '', location.href);
 
-  const title = h('input', { class: 'field-input', name: 'title', id: 'new-title', type: 'text', autocapitalize: 'sentences', enterkeyhint: 'done' });
+  // Eigener autocomplete-Wert gegen Adress- und Passwortvorschläge von Chrome (siehe sheet.js)
+  const title = h('input', { class: 'field-input', name: 'title', id: 'new-title', type: 'text', autocapitalize: 'sentences', enterkeyhint: 'done', autocomplete: 'merker-task-title' });
   const prio = h('button', { class: 'label-btn prio-toggle press', type: 'button', name: 'prio', 'aria-pressed': 'false', 'aria-label': t('item.prioToggle') }, h('span', { 'aria-hidden': 'true' }, '❗'), t('item.prio'));
-  // Wer gerade im Titel tippt, behält die Tastatur. Sonst springt nichts in den Titel und die Tastatur bleibt zu.
-  let typingTitle = false;
-  prio.addEventListener('pointerdown', () => (typingTitle = document.activeElement === title));
+  // Wer gerade im Titel oder in der Beschreibung tippt, behält die Tastatur. Sonst öffnet sich keine.
+  const backToTyping = keepTyping(prio);
   prio.addEventListener('click', () => {
     prio.setAttribute('aria-pressed', String(prio.getAttribute('aria-pressed') !== 'true'));
-    if (typingTitle) title.focus({ preventScroll: true });
-    else prio.blur();
-    typingTitle = false;
+    backToTyping();
   });
   const description = h('textarea', { class: 'field-input', name: 'description', rows: '3' });
   const due = h('input', { class: 'field-input', name: 'due', type: 'date', id: 'new-due' });

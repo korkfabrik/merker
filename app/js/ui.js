@@ -80,3 +80,19 @@ export function tabThroughFields(container, getFields) {
     fields[(at + (event.shiftKey ? -1 : 1) + fields.length) % fields.length].focus();
   });
 }
+
+// Knöpfe neben Textfeldern (Wichtig, Schnell-Datum): Wer gerade in einem Textfeld tippt, behält die Tastatur.
+// Gibt eine Funktion zurück, die nach der Aktion aufgerufen wird: Fokus zurück ins Textfeld, sonst Knopf loslassen.
+const TEXT_FIELD = 'input[type=text], input:not([type]), textarea';
+export function keepTyping(control) {
+  let typing = null;
+  control.addEventListener('pointerdown', () => {
+    const active = document.activeElement;
+    typing = active?.matches?.(TEXT_FIELD) ? active : null;
+  });
+  return (button = control) => {
+    if (typing?.isConnected) typing.focus({ preventScroll: true });
+    else button.blur();
+    typing = null;
+  };
+}

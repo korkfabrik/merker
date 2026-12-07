@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.2.2
+
+"Wichtig" beim Tippen in der Beschreibung lässt den Fokus dort, die Tastatur bleibt offen und nichts springt. Das Titelfeld bekommt einen eigenen Autofill-Wert, damit Chrome auf Android über der Tastatur keine Passwörter und Adressen mehr anbietet ("Titel" galt als Anrede einer Adresse). Die Wortvorschläge bleiben.
+
 ## Version 1.2.1
 
 Ein Schnell-Datum (Heute, Morgen, 1 Woche …) schließt die Tastatur nicht mehr. Wer gerade im Titel oder in der Beschreibung tippt, kann direkt weiterschreiben.

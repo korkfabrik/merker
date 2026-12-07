@@ -86,7 +86,13 @@ const ok = (name) => console.log('OK  ', name);
   await page.locator('#new-title').fill('Test');
   await page.locator('.sheet .prio-toggle').click();
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'new-title');
-  ok('Neue Aufgabe: Schalter Wichtig über dem Titel, beim Tippen bleibt der Fokus im Titel');
+  // Beim Tippen in der Beschreibung bleibt der Fokus dort
+  await page.locator('#new-description').fill('Notiz');
+  await page.locator('.sheet .prio-toggle').click();
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'new-description', 'Wichtig springt aus der Beschreibung');
+  // Titel mit eigenem autocomplete-Wert, damit Chrome keine Adressen oder Passwörter anbietet
+  assert.equal(await page.locator('#new-title').getAttribute('autocomplete'), 'merker-task-title');
+  ok('Neue Aufgabe: Wichtig hält den Fokus im Titel und in der Beschreibung, Titel ohne Autofill');
 
   assert.deepEqual(errors, []);
   await browser.close();
