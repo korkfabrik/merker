@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.2.1
+
+Ein Schnell-Datum (Heute, Morgen, 1 Woche …) schließt die Tastatur nicht mehr. Wer gerade im Titel oder in der Beschreibung tippt, kann direkt weiterschreiben.
+
 ## Version 1.2.0
 
 Neu: Weit nach rechts wischen (über die Hälfte) öffnet ein kleines Fenster für ein neues Datum, mit derselben Schnellwahl wie im Dialog (Keine, Heute, Morgen, 1 bis 3 Wochen, Monate, Jahre) und einem Kalender-Symbol für ein freies Datum. Die Zeile wird dabei gelb mit Kalender. Erledigen löst bei offenen Aufgaben mit Datum-Funktion schon ab einem Viertel aus. Rückgängig setzt das alte Datum zurück.

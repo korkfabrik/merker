@@ -51,9 +51,21 @@ export function quickDates(input) {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
   };
+  // Wer gerade im Titel oder in der Beschreibung tippt, behält die Tastatur: Das Feld bekommt den Fokus zurück.
+  let typing = null;
+  const remember = () => {
+    const active = document.activeElement;
+    typing = active?.matches?.('input[type=text], input:not([type]), textarea') ? active : null;
+  };
+  const choose = (button, value) => {
+    set(value);
+    if (typing?.isConnected) typing.focus({ preventScroll: true });
+    else button.blur();
+    typing = null;
+  };
   return h(
     'div',
-    { class: 'quick-dates', role: 'group', 'aria-label': t('quick.label') },
-    quickOptions().map((option) => h('button', { class: 'quick-chip press', type: 'button', title: option.title, onclick: () => set(option.value()) }, option.label)),
+    { class: 'quick-dates', role: 'group', 'aria-label': t('quick.label'), onpointerdown: remember },
+    quickOptions().map((option) => h('button', { class: 'quick-chip press', type: 'button', title: option.title, onclick: (event) => choose(event.currentTarget, option.value()) }, option.label)),
   );
 }

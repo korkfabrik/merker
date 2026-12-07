@@ -33,6 +33,13 @@ const ok = (name) => console.log('OK  ', name);
   const tall = await page.locator('.sheet textarea[name=description]').evaluate((e) => e.offsetHeight);
   assert.ok(tall >= 180, `Beschreibung nur ${tall}px hoch`);
   ok('Große Ansicht: Beschreibung mindestens 180px hoch');
+
+  // 2b. Beim Tippen im Titel ein Schnell-Datum wählen: Datum gesetzt, Fokus (Tastatur) bleibt im Titel
+  await page.locator('#new-title').fill('Zahnarzt');
+  await page.locator('.sheet .quick-chip', { hasText: 'Morgen' }).click();
+  assert.notEqual(await page.locator('#new-due').inputValue(), '');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'new-title', 'Tastatur würde sich schließen');
+  ok('Schnell-Datum beim Tippen: Fokus bleibt im Titel');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.sheet-root', { state: 'detached' });
 
