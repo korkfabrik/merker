@@ -1,6 +1,6 @@
 // Bearbeiten-Dialog (Bottom Sheet) für einen Eintrag. Eigene Adresse: #/liste/<entity>/<uid>.
 // Das Sheet wird nur einmal gebaut. Spätere Änderungen im Store zeichnen es nicht neu, getippter Text bleibt erhalten.
-import { h, icon, tabThroughFields, keepTyping } from './ui.js';
+import { h, icon, tabThroughFields, keepTyping, keepKeyboard } from './ui.js';
 import { stripPrio, isPrio, withPrio, parseDue, withTimeOf, isCompleted, parseChecklist, splitChecklist, joinChecklist, toggleChecklistLine, addChecklistLine, setChecklistText, removeLine, insertLine, moveChecklistLine, moveChecklistLineToEnd, getRecurrence, stripRecurrence, setRecurrence, RECURRENCES, recurrenceLabel } from './rules.js';
 import { attachReorder } from './reorder.js';
 import { recurrenceButton } from './recurfield.js';
@@ -362,6 +362,7 @@ export class ItemSheet {
     const scrim = h('div', { class: 'sheet-scrim', onclick: () => this.#leave() });
     this.#root = h('div', { class: 'sheet-root' }, scrim, form);
     tabThroughFields(form, () => [title, due, addInput, description]);
+    keepKeyboard(form);
     document.body.append(this.#root);
     document.addEventListener('keydown', this.#onKey);
     requestAnimationFrame(() => this.#root?.classList.add('open'));

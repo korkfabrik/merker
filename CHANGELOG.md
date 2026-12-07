@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.2.3
+
+Die Tastatur bleibt in den Dialogen. Wer im Titel oder in der Beschreibung tippt und dann das Datum, "Wiederholen", die Liste, den Abhak-Kreis, ein Unteraufgaben-Kästchen oder "Hinzufügen" antippt, landet danach wieder im selben Feld. Bei Auswahlfenstern und beim Kalender kommt die Tastatur nach dem Schließen zurück. Ohne vorheriges Tippen öffnet sich keine.
+
 ## Version 1.2.2
 
 "Wichtig" beim Tippen in der Beschreibung lässt den Fokus dort, die Tastatur bleibt offen und nichts springt. Das Titelfeld bekommt einen eigenen Autofill-Wert, damit Chrome auf Android über der Tastatur keine Passwörter und Adressen mehr anbietet ("Titel" galt als Anrede einer Adresse). Die Wortvorschläge bleiben.

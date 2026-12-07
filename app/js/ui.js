@@ -96,3 +96,44 @@ export function keepTyping(control) {
     typing = null;
   };
 }
+
+// Ganzer Dialog: Wer in einem Textfeld tippt und dann einen Knopf, ein Kästchen oder das Datumsfeld antippt, landet danach
+// wieder im Textfeld, die Tastatur bleibt bzw. kommt zurück. Öffnet der Knopf ein Auswahlfenster (Wiederholen, Liste),
+// geht der Fokus erst nach dessen Schließen zurück, beim Datumsfeld nach der Wahl oder dem Abbruch.
+// Setzt die Aktion selbst den Fokus in ein Textfeld (zum Beispiel "+ Unteraufgabe") oder schließt den Dialog, passiert nichts.
+export function keepKeyboard(form) {
+  let typing = null;
+  form.addEventListener(
+    'pointerdown',
+    (event) => {
+      const active = document.activeElement;
+      const control = event.target.closest?.('button, [role=checkbox], input[type=date]');
+      typing = control && form.contains(active) && active?.matches?.(TEXT_FIELD) && control !== active ? active : null;
+    },
+    true,
+  );
+  const restore = () => {
+    const field = typing;
+    typing = null;
+    if (!field) return;
+    const back = () => {
+      if (!field.isConnected) return; // Dialog inzwischen zu
+      if (document.querySelectorAll('.sheet-root').length > 1) return setTimeout(back, 120); // Auswahlfenster noch offen
+      if (!document.activeElement?.matches?.(TEXT_FIELD)) field.focus({ preventScroll: true });
+    };
+    setTimeout(back, 0);
+  };
+  form.addEventListener('click', (event) => {
+    if (typing && event.target.closest?.('button, [role=checkbox]')) restore();
+  });
+  form.addEventListener('change', (event) => {
+    if (typing && event.target.type === 'date') restore();
+  });
+  form.addEventListener(
+    'cancel',
+    (event) => {
+      if (typing && event.target.type === 'date') restore();
+    },
+    true,
+  );
+}

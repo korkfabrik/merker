@@ -1,5 +1,5 @@
 // "Neue Aufgabe" von der Startseite: Titel, Liste, Priorität, Datum, Beschreibung. Liegt als Bottom Sheet über der Seite.
-import { h, icon, tabThroughFields, keepTyping } from './ui.js';
+import { h, icon, tabThroughFields, keepTyping, keepKeyboard } from './ui.js';
 import { withPrio, stripPrio, isCompleted, addChecklistLine, setRecurrence } from './rules.js';
 import { recurrenceButton } from './recurfield.js';
 import { completeWithUndo, addManyWithUndo } from './actions.js';
@@ -103,7 +103,7 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
     current = list;
     showList();
     applyFeatures();
-    title.focus({ preventScroll: true });
+    // Fokus danach: zurück in das Feld, in dem getippt wurde (keepKeyboard)
   });
   showList();
   // Vorschläge beim Tippen: passende erledigte Einträge der gewählten Liste. Antippen öffnet den alten Eintrag wieder.
@@ -249,6 +249,7 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
   );
   const root = h('div', { class: 'sheet-root' }, h('div', { class: 'sheet-scrim', onclick: () => close() }), form);
   tabThroughFields(form, () => [title, due, subInput, description]);
+  keepKeyboard(form);
 
   // Eine Auswahl über dem Dialog (z. B. Wiederholen) kehrt per Zurück hierher zurück, dann bleibt der Dialog offen.
   const onPop = () => {
