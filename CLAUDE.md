@@ -9,6 +9,7 @@ Merker ist eine PWA für die To-do-Listen aus Home Assistant (HA). Sie liegt auf
 - Höchstens eine Rückfrage, und trotzdem einen Vorschlag machen.
 - Am Ende kurz sagen, was sich geändert hat und was er auf dem Handy prüfen sollte. Nicht jeden Schritt nacherzählen.
 - Bei Design-Fragen gern Vorschläge als kleine HTML-Seite mit Varianten nebeneinander (hell und dunkel).
+- Keine Zip-Dateien schicken, nur auf Nachfrage.
 
 ## Aufbau
 
@@ -27,7 +28,7 @@ Merker ist eine PWA für die To-do-Listen aus Home Assistant (HA). Sie liegt auf
 3. Neue Datei in `app/`: in die Liste `ASSETS` in `app/sw.js` eintragen (`tests/assets.test.mjs` prüft, dass jede Datei dort existiert, nicht umgekehrt).
 4. Neue Texte: nie fest im Code, immer `t('schlüssel')` und den Schlüssel in `app/locales/de.json` UND `app/locales/en.json` (`tests/i18n.test.mjs` prüft beides und meldet ungenutzte Schlüssel). Schlüssel mit `t('...')` ausschreiben, keine zusammengesetzten Schlüssel, sonst findet der Test sie nicht.
 5. Tests: `npm test`. Zum Schluss müssen alle grün sein. Neue Funktion bekommt einen neuen Browser-Test (nächste freie Nummer, in `tests/all.sh` eintragen). Ein gefundener Fehler bekommt einen Test, der ihn mit der alten Version zeigt.
-6. Commit auf einem Branch, Pull Request mit kurzer deutscher Beschreibung. `main` ist das, was HA holt.
+6. Wenn alle Tests grün sind: committen und direkt nach `main` pushen, ohne Rückfrage und ohne Pull Request. `main` ist das, was HA holt. Zurück geht es über die Git-Historie (alte Version wieder nach `main`) oder in HA über `/config/merker_backup`.
 
 Einmal pro Umgebung: `npm run setup` (installiert Playwright und Chromium).
 
