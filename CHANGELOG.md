@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.4.1
+
+Die Beschreibung in Listen ist eine Stufe blasser und etwas kleiner, damit lange Listen ruhiger wirken und der Titel ins Auge fällt. Stecknadel und Einkaufswagen stehen rechtsbündig auf der Kachel statt neben dem Namen, so stehen sie nicht mehr neben Punkt oder Listen-Symbol.
+
 ## Version 1.4.0
 
 Neu: Listen-Symbole. Unter Darstellung lässt sich statt des farbigen Punkts das Symbol der Liste aus Home Assistant zeigen, in der Listenfarbe (Kacheln, Listenauswahl, Einstellungen, Suche). In den Einstellungen einer Liste gibt es eine Auswahl aus 44 Symbolen, gespeichert wird in Home Assistant (nur als Administrator). Jedes andere in HA gesetzte Symbol holt Merker aus den Symboldateien von HA und merkt es sich auf dem Gerät. Listen ohne Symbol behalten den Punkt.

@@ -129,7 +129,21 @@ export function renderLists(root, ctx) {
       h(
         'button',
         { class: 'list-tile press' + (shownIcon(list) ? ' with-icon' : ''), type: 'button', style: hueStyle(list.id), onclick: () => router.go(listPath(list.id)) },
-        h('span', { class: 'list-tile-name' }, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon tile-icon') : null, isShoppingList(list.id) ? h('span', { class: 'tile-cart', 'aria-hidden': 'true' }, '🛒') : null, list.name, layout.pinned.includes(list.id) ? h('span', { class: 'tile-pin', title: t('home.pinned'), role: 'img', 'aria-label': t('home.pinned') }, icon('pin', 16)) : null),
+        h(
+          'span',
+          { class: 'list-tile-name' },
+          // Stecknadel und Einkaufswagen rechtsbündig auf der Kachel (vor dem Text im DOM, damit sie rechts stehen)
+          layout.pinned.includes(list.id) || isShoppingList(list.id)
+            ? h(
+                'span',
+                { class: 'tile-marks' },
+                layout.pinned.includes(list.id) ? h('span', { class: 'tile-pin', title: t('home.pinned'), role: 'img', 'aria-label': t('home.pinned') }, icon('pin', 16)) : null,
+                isShoppingList(list.id) ? h('span', { class: 'tile-cart', 'aria-hidden': 'true' }, '🛒') : null,
+              )
+            : null,
+          shownIcon(list) ? iconElement(shownIcon(list), 'list-icon tile-icon') : null,
+          list.name,
+        ),
         h('span', { class: 'list-tile-count' }, count, overdue ? h('span', { class: 'has-overdue' }, t('home.overdueSuffix', { n: overdue })) : null),
       ),
     );

@@ -49,7 +49,12 @@ const ok = (name) => console.log('OK  ', name);
 
   // 4. Fenster nach langem Wischen nach rechts: aktuelles Datum markiert
   const row = page.locator('li.swipe', { hasText: 'Milch' });
-  const box = await row.boundingBox();
+  // Zeile messen. Wird die Liste nach dem Schließen gerade neu gezeichnet, liefert boundingBox() kurz null: neu suchen.
+  let box = null;
+  for (let i = 0; i < 50 && !box; i++) {
+    box = await row.boundingBox();
+    if (!box) await page.waitForTimeout(20);
+  }
   const y = box.y + box.height / 2;
   const x0 = box.x + 24;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });

@@ -218,10 +218,11 @@ body {
   color: var(--on-surface-variant);
 }
 
+/* Beschreibung eine Stufe blasser und kleiner als der Titel, damit lange Listen ruhig bleiben */
 .item-desc {
   flex-basis: 100%;
-  font-size: 14px;
-  color: var(--on-surface-variant);
+  font-size: 13px;
+  color: color-mix(in srgb, var(--on-surface-variant) 75%, var(--bg));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -745,6 +746,7 @@ body {
 }
 
 .list-tile-name {
+  align-self: stretch; /* volle Breite, damit der Einkaufswagen rechts stehen kann */
   font-weight: 600;
   overflow-wrap: anywhere;
   font-size: 17px;
@@ -1774,7 +1776,6 @@ body:has(#fab:not([hidden])) #content {
 .tile-pin {
   display: inline-grid;
   place-items: center;
-  margin-left: 6px;
   vertical-align: -2px;
   color: var(--on-surface-variant);
   transform: rotate(35deg);
@@ -2646,7 +2647,7 @@ mark.hit {
 }
 
 :root[data-density='compact'] .item-desc {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 :root[data-density='compact'] .list-tile {
@@ -3416,8 +3417,13 @@ mark.hit {
   text-shadow: none;
 }
 
-.tile-cart {
-  margin-right: 6px;
+/* Stecknadel und Einkaufswagen rechtsbündig auf der Kachel, nicht neben Punkt oder Listen-Symbol */
+.tile-marks {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
 }
 
 @media (prefers-color-scheme: dark) {

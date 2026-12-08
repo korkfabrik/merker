@@ -37,6 +37,21 @@ const ok = (name) => console.log('OK  ', name);
   assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('merker.iconCache'))['mdi:robot-vacuum']), 'Symbol nicht auf dem Gerät gemerkt');
   ok('Symbol aus HA (auch nicht eingebautes) statt Punkt, Liste ohne Symbol behält den Punkt');
 
+  // 2b. Einkaufsliste: Wagen rechts auf der Kachel, nicht neben dem Symbol
+  await page.evaluate(() => localStorage.setItem('merker.shoppingLists', JSON.stringify(['todo.einkaufsliste'])));
+  await page.evaluate(() => { location.hash = '#/einstellungen'; });
+  await page.evaluate(() => { location.hash = '#/'; });
+  await page.waitForSelector('.list-tile .tile-cart');
+  const pos = await tile('Einkaufsliste').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cart = el.querySelector('.tile-cart').getBoundingClientRect();
+    const sym = el.querySelector('.tile-icon').getBoundingClientRect();
+    return { gapToRight: r.right - cart.right, gapToIcon: cart.left - sym.right };
+  });
+  assert.ok(pos.gapToRight < 30 && pos.gapToIcon > 40, JSON.stringify(pos));
+  await page.evaluate(() => localStorage.removeItem('merker.shoppingLists'));
+  ok('Einkaufsliste: Wagen rechts, Symbol links');
+
   // 3. Einstellungen der Liste: Symbol wählen schreibt in HA
   await page.evaluate(() => { location.hash = '#/einstellungen/todo.haushalt'; });
   await page.locator('.icon-pick').click();
