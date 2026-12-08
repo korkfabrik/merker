@@ -45,7 +45,38 @@ export function quickOptions() {
   ];
 }
 
+// Gewähltes Datum in der Schnellwahl zeigen: genau passender Knopf in der Akzentfarbe (is-current, auch "Keine" ohne Datum).
+// Passt keiner genau, bekommt der zeitlich nächste einen gestrichelten Rahmen (is-near). value: JJJJ-MM-TT oder leer.
+export function nearestQuick(values, value) {
+  if (!value) return { exact: values.indexOf('') };
+  const exact = values.indexOf(value);
+  if (exact >= 0) return { exact };
+  const at = (v) => new Date(`${v}T12:00:00`).getTime();
+  let near = -1;
+  values.forEach((v, i) => {
+    if (v && (near < 0 || Math.abs(at(v) - at(value)) < Math.abs(at(values[near]) - at(value)))) near = i;
+  });
+  return { exact: -1, near };
+}
+
+export function markQuick(buttons, values, value) {
+  const { exact, near } = nearestQuick(values, value);
+  buttons.forEach((button, i) => {
+    button.classList.toggle('is-current', i === exact);
+    button.classList.toggle('is-near', i === near);
+    button.setAttribute('aria-pressed', String(i === exact));
+  });
+  // Markierten Knopf in die sichtbare Zeile holen (die Zeile scrollt seitlich)
+  const marked = buttons[exact >= 0 ? exact : near];
+  const row = marked?.parentElement;
+  if (row && row.scrollWidth > row.clientWidth) {
+    row.scrollLeft = Math.max(0, marked.offsetLeft - row.offsetLeft - (row.clientWidth - marked.offsetWidth) / 2);
+  }
+}
+
 export function quickDates(input) {
+  const options = quickOptions();
+  const values = options.map((option) => option.value());
   const set = (value) => {
     input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -54,18 +85,22 @@ export function quickDates(input) {
   // Wer gerade im Titel oder in der Beschreibung tippt, behält die Tastatur: Das Feld bekommt den Fokus zurück.
   const group = h('div', { class: 'quick-dates', role: 'group', 'aria-label': t('quick.label') });
   const backToTyping = keepTyping(group);
-  group.append(
-    ...quickOptions().map((option) =>
-      h('button', {
-        class: 'quick-chip press',
-        type: 'button',
-        title: option.title,
-        onclick: (event) => {
-          set(option.value());
-          backToTyping(event.currentTarget);
-        },
-      }, option.label),
-    ),
+  const buttons = options.map((option) =>
+    h('button', {
+      class: 'quick-chip press',
+      type: 'button',
+      title: option.title,
+      onclick: (event) => {
+        set(option.value());
+        backToTyping(event.currentTarget);
+      },
+    }, option.label),
   );
+  group.append(...buttons);
+  const mark = () => markQuick(buttons, values, (input.value || '').slice(0, 10));
+  input.addEventListener('input', mark);
+  input.addEventListener('change', mark);
+  // Erst markieren, wenn die Zeile im Dialog steht (für das seitliche Scrollen zum markierten Knopf)
+  requestAnimationFrame(mark);
   return group;
 }

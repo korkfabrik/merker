@@ -19,14 +19,22 @@ export function attachReorder(list, scroller, onMove) {
     let pointerY = event.clientY;
     let startY = event.clientY;
     let translate = 0;
-    let startScroll = scrollBox.scrollTop;
     let naturalStart = row.getBoundingClientRect().top;
     let frame = 0;
     row.classList.add('lifting');
 
+    const recapture = () => {
+      try {
+        if (!handle.hasPointerCapture(event.pointerId)) handle.setPointerCapture(event.pointerId);
+      } catch {
+        // Finger schon weg: nichts zu tun
+      }
+    };
+
     const update = () => {
       const naturalTop = row.getBoundingClientRect().top - translate;
-      const wanted = naturalStart + (pointerY - startY) + (scrollBox.scrollTop - startScroll);
+      // Die Zeile bleibt unter dem Finger (Bildschirmposition). Scrollt die Liste am Rand mit, ändert das daran nichts.
+      const wanted = naturalStart + (pointerY - startY);
       translate = wanted - naturalTop;
       row.style.transform = `translateY(${translate}px)`;
       const rect = row.getBoundingClientRect();
@@ -37,6 +45,7 @@ export function attachReorder(list, scroller, onMove) {
         const r = prev.getBoundingClientRect();
         if (center < r.top + r.height / 2) {
           list.insertBefore(row, prev);
+          recapture();
           return update();
         }
       }
@@ -44,6 +53,7 @@ export function attachReorder(list, scroller, onMove) {
         const r = next.getBoundingClientRect();
         if (center > r.top + r.height / 2) {
           list.insertBefore(row, next.nextSibling);
+          recapture();
           return update();
         }
       }
@@ -58,14 +68,20 @@ export function attachReorder(list, scroller, onMove) {
     };
     frame = requestAnimationFrame(loop);
 
+    // Bewegung und Loslassen am ganzen Fenster verfolgen, nicht nur am Griff: Jedes Umsortieren verschiebt die Zeile im DOM,
+    // dabei verliert der Griff die Pointer-Capture. Danach kämen die Ereignisse nur noch an, solange der Finger genau auf dem
+    // Griff liegt, und die Zeile bliebe bei einem Richtungswechsel stehen und spränge dann.
+    const pointerId = event.pointerId;
     const move = (e) => {
+      if (e.pointerId !== pointerId) return;
       pointerY = e.clientY;
     };
     const end = (e) => {
+      if (e.pointerId !== pointerId) return;
       cancelAnimationFrame(frame);
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', end);
-      handle.removeEventListener('pointercancel', end);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
       if (handle.hasPointerCapture?.(e.pointerId)) handle.releasePointerCapture(e.pointerId);
       row.classList.remove('lifting');
       row.style.transform = '';
@@ -77,8 +93,8 @@ export function attachReorder(list, scroller, onMove) {
       if (index === startIndex) return;
       onMove(row.dataset.uid, row.previousElementSibling?.dataset.uid ?? null);
     };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
   });
 }

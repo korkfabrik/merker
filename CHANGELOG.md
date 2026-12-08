@@ -2,6 +2,12 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.3.0
+
+Die Schnellwahl der Fälligkeit zeigt das gewählte Datum: Der passende Knopf (Heute, Morgen, 1 Woche … oder Keine) ist in der Akzentfarbe hinterlegt. Passt keiner genau, hat der nächstliegende einen gestrichelten Rahmen. Das gilt im Dialog, bei Neue Aufgabe und im Fenster nach langem Wischen nach rechts.
+
+Fix Sortieren: Die gezogene Zeile blieb nach dem ersten Platztausch stehen, sobald der Finger den Griff verließ, und sprang beim Richtungswechsel umher. Am unteren Rand scrollte die Liste nicht mit. Jetzt bleibt die Zeile unter dem Finger, auch beim Scrollen am Rand.
+
 ## Version 1.2.3
 
 Die Tastatur bleibt in den Dialogen. Wer im Titel oder in der Beschreibung tippt und dann das Datum, "Wiederholen", die Liste, den Abhak-Kreis, ein Unteraufgaben-Kästchen oder "Hinzufügen" antippt, landet danach wieder im selben Feld. Bei Auswahlfenstern und beim Kalender kommt die Tastatur nach dem Schließen zurück. Ohne vorheriges Tippen öffnet sich keine.

@@ -2,7 +2,7 @@
 // Die zurückgegebenen Versprechen schlagen bei einem Fehler fehl, die Fehlermeldung wird hier schon gezeigt.
 import { parseDue, dueValue, withTimeOf, getRecurrence, nextDue, resetForRepeat, formatDue, formatDay, stripPrio, moveLosses } from './rules.js';
 import { pickList, pickChoice, openPicker } from './picker.js';
-import { quickDay, quickOptions } from './quickdates.js';
+import { quickDay, quickOptions, markQuick } from './quickdates.js';
 import { h, icon } from './ui.js';
 import { errorText } from './repository.js';
 import { t } from './i18n.js';
@@ -263,12 +263,18 @@ export async function snoozeWithUndo({ repo, toast }, list, item) {
 export async function rescheduleWithUndo({ repo, toast }, list, item) {
   const before = parseDue(item.due)?.date ?? null;
   const choice = await openPicker(t('snooze.title', { title: stripPrio(item.summary) || item.summary }), (close) => [
-    h(
-      'div',
-      { class: 'reschedule-chips', role: 'group', 'aria-label': t('quick.label') },
-      quickOptions().map((option) => h('button', { class: 'quick-chip press', type: 'button', title: option.title, onclick: () => close({ value: option.value() }) }, option.label)),
-      h('button', { class: 'quick-chip reschedule-pick press', type: 'button', title: t('snooze.pick'), 'aria-label': t('snooze.pick'), onclick: () => close({ pick: true }) }, icon('calendar', 20)),
-    ),
+    (() => {
+      const options = quickOptions();
+      const buttons = options.map((option) => h('button', { class: 'quick-chip press', type: 'button', title: option.title, onclick: () => close({ value: option.value() }) }, option.label));
+      // Aktuelles Datum markieren wie im Dialog (genau: Akzentfarbe, sonst der nächste gestrichelt)
+      markQuick(buttons, options.map((option) => option.value()), before ?? '');
+      return h(
+        'div',
+        { class: 'reschedule-chips', role: 'group', 'aria-label': t('quick.label') },
+        buttons,
+        h('button', { class: 'quick-chip reschedule-pick press', type: 'button', title: t('snooze.pick'), 'aria-label': t('snooze.pick'), onclick: () => close({ pick: true }) }, icon('calendar', 20)),
+      );
+    })(),
   ]);
   if (!choice) return false;
   const next = choice.pick ? await askDate(before) : choice.value || null;

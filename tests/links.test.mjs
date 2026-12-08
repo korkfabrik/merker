@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { findLinks } from '../app/js/links.js';
-import { quickDay, quickIn } from '../app/js/quickdates.js';
+import { quickDay, quickIn, nearestQuick } from '../app/js/quickdates.js';
 import { orderLists } from '../app/js/settings.js';
 import { listAsText } from '../app/js/share.js';
 
@@ -40,4 +40,11 @@ const text = listAsText({ name: 'Einkauf' }, [
 assert.ok(text.startsWith('Einkauf\n- Milch\n- Eier ('));
 assert.ok(!text.includes('Brot') && !text.includes('Neu'));
 assert.equal(listAsText({ name: 'X' }, []), '');
+// Schnellwahl: genau passender Knopf oder der zeitlich nächste
+const qv = ['', '2026-12-08', '2026-12-09', '2026-12-15', '2026-12-22', '2026-12-29', '2027-01-08', '2027-02-08', '2027-03-08', '2027-12-08', '2028-12-08', '2029-12-08'];
+assert.deepEqual(nearestQuick(qv, ''), { exact: 0 });
+assert.deepEqual(nearestQuick(qv, '2026-12-09'), { exact: 2 });
+assert.deepEqual(nearestQuick(qv, '2026-12-18'), { exact: -1, near: 3 }); // 10 Tage: 1 Woche
+assert.deepEqual(nearestQuick(qv, '2026-12-01'), { exact: -1, near: 1 }); // überfällig: Heute
+assert.deepEqual(nearestQuick(qv, '2035-01-01'), { exact: -1, near: 11 }); // weit weg: 3 Jahre
 console.log('links, quickdates, orderLists, share: alle Tests bestanden');
