@@ -111,6 +111,11 @@ const SHOP_COLUMNS_KEY = 'merker.shopColumns';
 export const getShopColumns = () => (read(SHOP_COLUMNS_KEY, 3) === 4 ? 4 : 3);
 export const setShopColumns = (value) => write(SHOP_COLUMNS_KEY, value === 4 ? 4 : 3);
 
+// Kennzeichen der Listen: farbiger Punkt oder das Symbol der Liste aus Home Assistant (in der Listenfarbe)
+const LIST_MARKER_KEY = 'merker.listMarker';
+export const getListMarker = () => (read(LIST_MARKER_KEY, 'dot') === 'icon' ? 'icon' : 'dot');
+export const setListMarker = (value) => write(LIST_MARKER_KEY, value === 'icon' ? 'icon' : 'dot');
+
 // Erledigte Unteraufgaben automatisch ans Ende der Checkliste setzen
 const SUB_DONE_LAST_KEY = 'merker.subDoneLast';
 export const getSubDoneLast = () => read(SUB_DONE_LAST_KEY, false) === true;

@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.4.0
+
+Neu: Listen-Symbole. Unter Darstellung lässt sich statt des farbigen Punkts das Symbol der Liste aus Home Assistant zeigen, in der Listenfarbe (Kacheln, Listenauswahl, Einstellungen, Suche). In den Einstellungen einer Liste gibt es eine Auswahl aus 44 Symbolen, gespeichert wird in Home Assistant (nur als Administrator). Jedes andere in HA gesetzte Symbol holt Merker aus den Symboldateien von HA und merkt es sich auf dem Gerät. Listen ohne Symbol behalten den Punkt.
+
 ## Version 1.3.0
 
 Die Schnellwahl der Fälligkeit zeigt das gewählte Datum: Der passende Knopf (Heute, Morgen, 1 Woche … oder Keine) ist in der Akzentfarbe hinterlegt. Passt keiner genau, hat der nächstliegende einen gestrichelten Rahmen. Das gilt im Dialog, bei Neue Aufgabe und im Fenster nach langem Wischen nach rechts.

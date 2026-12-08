@@ -9,7 +9,10 @@ import { icon } from '../ui.js';
 import { SORT_MODES } from '../rules.js';
 import { ACCENTS, getAccent, setAccent, hexToHue, hueToHex } from '../accent.js';
 import { t, lang, LANGUAGES, getLanguageSetting, setLanguageSetting } from '../i18n.js';
-import { pickChoice } from '../picker.js';
+import { pickChoice, openPicker } from '../picker.js';
+import { shownIcon, iconElement, LIST_ICON_NAMES } from '../listicons.js';
+import { getListMarker, setListMarker } from '../settings.js';
+import { errorText } from '../repository.js';
 import { THEMES, getTheme, setTheme } from '../theme.js';
 
 const STATUS_TEXT = {
@@ -232,6 +235,56 @@ function themeButtons() {
   return h('div', { class: 'seg-bar', role: 'group', 'aria-label': t('settings.theme') }, buttons);
 }
 
+// Kennzeichen der Listen: Punkt oder Symbol
+function listMarkerButtons() {
+  const current = getListMarker();
+  const labels = { dot: t('settings.listMarker.dot'), icon: t('settings.listMarker.icon') };
+  const buttons = ['dot', 'icon'].map((value) =>
+    h('button', {
+      class: 'seg-btn press',
+      type: 'button',
+      'aria-pressed': String(value === current),
+      onclick: (event) => {
+        setListMarker(value);
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === event.currentTarget));
+      },
+    }, labels[value]),
+  );
+  return h('div', { class: 'seg-bar', role: 'group', 'aria-label': t('settings.listMarker') }, buttons);
+}
+
+// Symbol einer Liste wählen. Gespeichert wird es in HA (Entitätsregistrierung), dafür braucht es Administrator-Rechte.
+function listIconCard(list, { repo, toast }) {
+  const current = h('span', { class: 'icon-current' });
+  const show = (name) => current.replaceChildren(name ? iconElement(name, 'list-icon set-icon') : h('span', { class: 'pick-dot' }), h('span', {}, name ? name.replace(/^mdi:/, '') : t('listSettings.iconDefault')));
+  show(list.icon);
+  const choose = async () => {
+    const picked = await openPicker(t('listSettings.iconTitle', { list: list.name }), (close) => [
+      h(
+        'div',
+        { class: 'icon-grid', role: 'group', 'aria-label': t('listSettings.icon') },
+        h('button', { class: 'icon-choice icon-choice-default press', type: 'button', 'aria-pressed': String(!list.icon), onclick: () => close({ icon: null }) }, t('listSettings.iconDefault')),
+        LIST_ICON_NAMES.map((name) =>
+          h('button', { class: 'icon-choice press', type: 'button', title: name.replace(/^mdi:/, ''), 'aria-label': name.replace(/^mdi:/, ''), 'aria-pressed': String(list.icon === name), onclick: () => close({ icon: name }) }, iconElement(name, 'list-icon')),
+        ),
+      ),
+    ]);
+    if (!picked || picked.icon === (list.icon ?? null)) return;
+    try {
+      await repo.setListIcon(list.id, picked.icon);
+    } catch (err) {
+      const reason = err?.code === 'unauthorized' ? t('error.adminRequired') : errorText(err);
+      toast.show(t('toast.notSaved', { error: reason }), { error: true });
+    }
+  };
+  return card(
+    t('listSettings.icon'),
+    h('button', { class: 'set-row icon-pick press', type: 'button', onclick: choose, style: hueStyle(list.id) }, current, h('span', { class: 'set-chevron', 'aria-hidden': 'true' }, icon('chevron', 24))),
+    h('p', { class: 'hue-note' }, t('listSettings.iconHint')),
+    getListMarker() === 'dot' ? h('p', { class: 'hue-note' }, t('listSettings.iconMarkerOff')) : null,
+  );
+}
+
 // Unterseiten der Einstellungen (Adresse #/einstellungen/<seite>)
 export const SETTINGS_PAGES = ['listen', 'darstellung', 'bedienung', 'sprache'];
 export const settingsPageTitle = (page) =>
@@ -346,7 +399,7 @@ export function renderSettingsPage(root, { state, router, route, rerender }) {
           h(
             'button',
             { class: 'set-row press', type: 'button', onclick: () => router.go(listSettingsPath(list.id)) },
-            h('span', { class: 'set-dot', 'aria-hidden': 'true' }, list.name.trim().charAt(0).toUpperCase()),
+            h('span', { class: 'set-dot', 'aria-hidden': 'true' }, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon set-icon') : list.name.trim().charAt(0).toUpperCase()),
             h('span', { class: 'set-text' }, h('span', { class: 'diag-name' }, list.name), hint ? h('span', { class: 'set-hint' }, hint) : null),
             h('span', { class: 'set-chevron', 'aria-hidden': 'true' }, icon('chevron', 24)),
           ),
@@ -376,6 +429,7 @@ export function renderSettingsPage(root, { state, router, route, rerender }) {
         }),
       ),
       section(t('settings.theme'), themeButtons(), compactSwitch()),
+      section(t('settings.listMarker'), listMarkerButtons(), h('p', { class: 'hue-note' }, t('settings.listMarkerHint'))),
       section(t('settings.shopColumns'), shopColumnButtons(), h('p', { class: 'hue-note' }, t('settings.shopColumnsHint'))),
     );
     return;
@@ -426,7 +480,7 @@ function appNameField(rerender) {
 }
 
 // Einstellungen einer einzelnen Liste: Farbe, Sortierung, Startseite, Funktionen.
-export function renderListSettings(root, { state, repo, route }) {
+export function renderListSettings(root, { state, repo, route, toast }) {
   const list = allListsOf(state).find((entry) => entry.id === route.id);
   if (!list) {
     root.append(h('p', { class: 'empty' }, state.status === 'online' ? t('list.gone') : t('list.loading')));
@@ -477,6 +531,7 @@ export function renderListSettings(root, { state, repo, route }) {
         label: t('listSettings.colorLabel', { list: list.name }),
       }),
     ),
+    listIconCard(list, { repo, toast }),
     card(t('listSettings.sort'), sortSegments),
     card(t('listSettings.view'), shoppingSwitch),
     card(

@@ -2,6 +2,7 @@
 import { h } from './ui.js';
 import { hueStyle } from './settings.js';
 import { t } from './i18n.js';
+import { shownIcon, iconElement } from './listicons.js';
 
 export function pickList(lists, title = t('picker.title')) {
   return openPicker(title, (close) =>
@@ -9,7 +10,7 @@ export function pickList(lists, title = t('picker.title')) {
       h(
         'button',
         { class: 'pick-row press', type: 'button', style: hueStyle(list.id), onclick: () => close(list, false) },
-        h('span', { class: 'pick-dot' }),
+        shownIcon(list) ? iconElement(shownIcon(list), 'list-icon pick-icon') : h('span', { class: 'pick-dot' }),
         h('span', { class: 'pick-name' }, list.name),
         h('span', { class: 'pick-count' }, t('common.openCount', { n: list.open })),
       ),

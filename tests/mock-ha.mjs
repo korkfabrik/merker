@@ -3,6 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { WebSocketServer } from 'ws';
+import * as mdi from '@mdi/js';
 
 const ROOT = process.env.MERKER_DIR || new URL('../app', import.meta.url).pathname;
 const PORT = Number(process.env.PORT || 8123);
@@ -55,6 +56,19 @@ let seq = 0;
 let failNext = false;
 let dropOnAdd = false;
 let slowNext = 0; // nächste Aktion (call_service) erst nach so vielen Millisekunden beantworten
+const entityIcons = {}; // Entitätsregistrierung: entityId -> Symbol (mdi:...)
+let notAdmin = false; // Benutzer ohne Administrator-Rechte nachstellen
+
+// Symboldateien wie im HA-Frontend: /static/mdi/iconMetadata.json nennt Teildateien und ab welchem Namen sie gelten,
+// jede Teildatei ist ein Objekt Name -> SVG-Pfad. Gebaut aus @mdi/js.
+const MDI_PARTS = (() => {
+  const all = Object.entries(mdi)
+    .map(([key, value]) => [key.slice(3).replace(/([a-z0-9])([A-Z0-9])/g, '$1-$2').replace(/([A-Z])/g, (m) => m.toLowerCase()), value])
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const parts = [];
+  for (let i = 0; i < all.length; i += 800) parts.push({ file: `part${parts.length}`, start: all[i][0], icons: Object.fromEntries(all.slice(i, i + 800)) });
+  return parts;
+})();
 const userData = {};
 let flowForbidden = false;
 let refuseUntil = 0;
@@ -168,6 +182,30 @@ const server = http.createServer((req, res) => {
     res.writeHead(200).end('ok');
     return;
   }
+  if (url.pathname === '/static/mdi/iconMetadata.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ version: '7.4.47', parts: MDI_PARTS.map(({ file, start }, i) => (i === 0 ? { file } : { file, start })) }));
+    return;
+  }
+  const mdiPart = /^\/static\/mdi\/(part\d+)\.json$/.exec(url.pathname);
+  if (mdiPart) {
+    const part = MDI_PARTS.find((entry) => entry.file === mdiPart[1]);
+    if (!part) return res.writeHead(404).end();
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(part.icons));
+    return;
+  }
+  if (url.pathname === '/__mock/set-icon' && req.method === 'POST') {
+    // Symbol einer Liste wie in HA eingestellt (ohne icon: zurück auf Standard)
+    const id = url.searchParams.get('entity');
+    if (url.searchParams.get('icon')) entityIcons[id] = url.searchParams.get('icon');
+    else delete entityIcons[id];
+    res.writeHead(200).end('ok');
+    return;
+  }
+  if (url.pathname === '/__mock/not-admin' && req.method === 'POST') {
+    notAdmin = true;
+    res.writeHead(200).end('ok');
+    return;
+  }
   if (url.pathname === '/__mock/echo' && req.method === 'POST') {
     // Unveränderten Stand einer Liste noch einmal schicken, wie HA nach einer eigenen Änderung
     const id = url.searchParams.get('entity');
@@ -239,6 +277,15 @@ wss.on('connection', (ws) => {
     if (msg.type === 'auth') return send(ws, msg.access_token === 'tok' ? { type: 'auth_ok', ha_version: '2026.9.0' } : { type: 'auth_invalid', message: 'x' });
     const ok = (result = null) => send(ws, { id: msg.id, type: 'result', success: true, result });
     switch (msg.type) {
+      case 'config/entity_registry/list_for_display':
+        return ok({ entity_categories: {}, entities: Object.keys(lists).map((id) => ({ ei: id, pl: 'local_todo', ...(entityIcons[id] ? { ic: entityIcons[id] } : {}) })) });
+      case 'config/entity_registry/update': {
+        if (notAdmin) return send(ws, { id: msg.id, type: 'result', success: false, error: { code: 'unauthorized', message: 'Unauthorized' } });
+        calls.push({ domain: 'entity_registry', service: 'update', data: { entity_id: msg.entity_id, icon: msg.icon ?? null } });
+        if (msg.icon) entityIcons[msg.entity_id] = msg.icon;
+        else delete entityIcons[msg.entity_id];
+        return ok({ entity_entry: { entity_id: msg.entity_id, icon: msg.icon ?? null } });
+      }
       case 'frontend/get_user_data':
         return ok({ value: userData[msg.key] ?? null });
       case 'frontend/set_user_data':

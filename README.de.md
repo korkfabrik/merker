@@ -25,6 +25,7 @@ Merker ist eine kleine Web-App (PWA), die direkt auf deinem Home-Assistant-Serve
 - **Einkaufsansicht:** Liste als Einkaufsliste markieren und große Kacheln mit Bildern bekommen, sortiert nach Abteilung im Laden. Zuletzt Gekauftes ist einen Tipp entfernt. Eigene Bilder und Abteilungen gelten auf allen Geräten desselben HA-Benutzers.
 - **Offline:** zeigt ohne Verbindung den letzten Stand und sammelt Änderungen, bis Home Assistant wieder erreichbar ist.
 - **Android:** Text oder Links aus jeder App als neue Aufgabe teilen, Kurzbefehle am App-Symbol für "Neue Aufgabe" und die Einkaufsliste, Liste als Text teilen.
+- **Listen-Symbole:** wahlweise das Symbol der Liste aus Home Assistant in der Listenfarbe statt des farbigen Punkts. Auswahl aus 44 Symbolen in Merker (gespeichert in Home Assistant), jedes andere in Home Assistant gesetzte Symbol wird auch angezeigt.
 - **Außerdem:** Suche über alle Listen, Reihenfolge per Ziehen, Listenfarben, Listen anheften, ausblenden oder deaktivieren, neue lokale Listen anlegen, mehrere Zeilen einfügen für mehrere Aufgaben, Links und Telefonnummern als Knöpfe, hell und dunkel, Akzentfarben, kompakte Ansicht, Tastenkürzel am PC (`/` Suche, `n` neue Aufgabe).
 - **Sprachen:** Deutsch und Englisch.
 
@@ -70,8 +71,8 @@ Für ein Update die Dateien ersetzen. Merker zeigt dann "Version … verfügbar"
 
 ## Entwicklung
 
-Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 47 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
+Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 48 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
 
 ## Lizenz
 
-[MIT](LICENSE). Enthält [home-assistant-js-websocket](https://github.com/home-assistant/home-assistant-js-websocket) unter der Apache License 2.0 (`app/js/vendor/`).
+[MIT](LICENSE). Enthält [home-assistant-js-websocket](https://github.com/home-assistant/home-assistant-js-websocket) unter der Apache License 2.0 (`app/js/vendor/`) und Symbole aus [Material Design Icons](https://pictogrammers.com/library/mdi/) unter der Apache License 2.0 (`app/js/listicon-paths.js`).

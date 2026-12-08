@@ -25,6 +25,7 @@ Merker is a small web app (PWA) that runs directly on your Home Assistant server
 - **Shopping view:** mark a list as a shopping list and get large tiles with pictures, sorted by aisle. Recently bought items are one tap away. Your own pictures and aisles sync across devices of the same Home Assistant user.
 - **Offline:** shows the last known state without a connection and queues your changes until Home Assistant is back.
 - **Android integration:** share text or links from any app into a new task, app shortcuts for "New task" and the shopping list, share a list as text.
+- **List icons:** optionally the list's icon from Home Assistant in the list color instead of the colored dot. Pick one of 44 icons in Merker (saved in Home Assistant), any other icon set in Home Assistant is shown too.
 - **More:** search across all lists, drag to reorder, list colors, pin, hide or disable lists, create new local lists, paste several lines to create several tasks, links and phone numbers as buttons, light and dark mode, accent colors, compact view, keyboard shortcuts on desktop (`/` search, `n` new task).
 - **Languages:** English and German.
 
@@ -92,8 +93,8 @@ npm run screenshots           # screenshots for this README
 - `scripts/`: set the version, build a zip, screenshots
 - `ha/`: update script for Home Assistant
 - `CHANGELOG.md`: all versions (German)
-- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 47 browser tests with more than 200 checks against a mock Home Assistant server.
+- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 48 browser tests with more than 200 checks against a mock Home Assistant server.
 
 ## License
 
-[MIT](LICENSE). Includes [home-assistant-js-websocket](https://github.com/home-assistant/home-assistant-js-websocket) under the Apache License 2.0 (`app/js/vendor/`).
+[MIT](LICENSE). Includes [home-assistant-js-websocket](https://github.com/home-assistant/home-assistant-js-websocket) under the Apache License 2.0 (`app/js/vendor/`) and icons from [Material Design Icons](https://pictogrammers.com/library/mdi/) under the Apache License 2.0 (`app/js/listicon-paths.js`).

@@ -5,6 +5,7 @@ import { listPath } from '../router.js';
 import { itemRow } from './list.js';
 import { hueStyle, getHomeLayout, orderLists, isShoppingList } from '../settings.js';
 import { openNewList } from '../newlist.js';
+import { shownIcon, iconElement } from '../listicons.js';
 import { t } from '../i18n.js';
 
 // Filter auf der Startseite (gilt für alle Listen). Nur im Speicher, beim Neustart steht wieder "Fällig".
@@ -127,8 +128,8 @@ export function renderLists(root, ctx) {
       {},
       h(
         'button',
-        { class: 'list-tile press', type: 'button', style: hueStyle(list.id), onclick: () => router.go(listPath(list.id)) },
-        h('span', { class: 'list-tile-name' }, isShoppingList(list.id) ? h('span', { class: 'tile-cart', 'aria-hidden': 'true' }, '🛒') : null, list.name, layout.pinned.includes(list.id) ? h('span', { class: 'tile-pin', title: t('home.pinned'), role: 'img', 'aria-label': t('home.pinned') }, icon('pin', 16)) : null),
+        { class: 'list-tile press' + (shownIcon(list) ? ' with-icon' : ''), type: 'button', style: hueStyle(list.id), onclick: () => router.go(listPath(list.id)) },
+        h('span', { class: 'list-tile-name' }, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon tile-icon') : null, isShoppingList(list.id) ? h('span', { class: 'tile-cart', 'aria-hidden': 'true' }, '🛒') : null, list.name, layout.pinned.includes(list.id) ? h('span', { class: 'tile-pin', title: t('home.pinned'), role: 'img', 'aria-label': t('home.pinned') }, icon('pin', 16)) : null),
         h('span', { class: 'list-tile-count' }, count, overdue ? h('span', { class: 'has-overdue' }, t('home.overdueSuffix', { n: overdue })) : null),
       ),
     );

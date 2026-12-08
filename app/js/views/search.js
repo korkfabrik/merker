@@ -5,6 +5,7 @@ import { itemRow, highlightText } from './list.js';
 import { listPath } from '../router.js';
 import { t, locale } from '../i18n.js';
 import { getRecentSearches, addRecentSearch, removeRecentSearch, hueStyle } from '../settings.js';
+import { shownIcon, iconElement } from '../listicons.js';
 
 let activeBar = null;
 let showDone = true; // Erledigte in der Suche zeigen (gilt, solange die App läuft)
@@ -110,7 +111,7 @@ export function renderSearch(root, ctx, query) {
             h(
               'button',
               { class: 'set-row search-list-row press', type: 'button', onclick: () => { addRecentSearch(query); ctx.router.go(listPath(list.id)); } },
-              h('span', { class: 'set-dot', 'aria-hidden': 'true' }, list.name.trim().charAt(0).toUpperCase()),
+              h('span', { class: 'set-dot', 'aria-hidden': 'true' }, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon set-icon') : list.name.trim().charAt(0).toUpperCase()),
               h('span', { class: 'set-text' }, h('span', { class: 'diag-name' }, highlightText(list.name, words)), h('span', { class: 'set-hint' }, t('common.openCount', { n: list.open }))),
               h('span', { class: 'set-chevron', 'aria-hidden': 'true' }, icon('chevron', 24)),
             ),

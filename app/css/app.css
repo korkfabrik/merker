@@ -904,6 +904,105 @@ body {
   background: hsl(var(--lh, 215) 65% 50%);
 }
 
+/* Symbol der Liste statt Punkt (Einstellung Darstellung, Kennzeichen der Listen). Farbe wie der Punkt. */
+.list-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: hsl(var(--lh, 215) 65% 50%);
+}
+
+.list-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Symbol nicht ladbar: wieder der Punkt */
+.list-icon.is-dot svg {
+  display: none;
+}
+
+.list-icon.is-dot::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.list-tile.with-icon .list-tile-name::before {
+  display: none;
+}
+
+.tile-icon {
+  margin-right: 6px;
+  vertical-align: -4px;
+}
+
+.pick-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.set-dot .set-icon {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
+
+/* Auswahl des Symbols in den Einstellungen der Liste */
+.icon-current {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.icon-current .list-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.icon-choice {
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-choice .list-icon {
+  width: 26px;
+  height: 26px;
+  color: inherit;
+}
+
+.icon-choice[aria-pressed='true'] {
+  border-color: var(--primary-container);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.icon-choice-default {
+  grid-column: span 2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .pick-name {
   flex: 1;
   font-weight: 600;

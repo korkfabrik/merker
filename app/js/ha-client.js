@@ -184,6 +184,19 @@ export class HAClient {
   }
 
   // Eigene Daten des HA-Benutzers (liegen in Home Assistant, gelten auf allen Geräten dieses Benutzers)
+  // Symbole der To-do-Listen aus der Entitätsregistrierung (in HA unter Einstellungen, Entitäten, Symbol).
+  async getTodoIcons() {
+    const result = await this.conn.sendMessagePromise({ type: 'config/entity_registry/list_for_display' });
+    const icons = {};
+    for (const entry of result?.entities ?? []) if (entry.ei?.startsWith('todo.') && entry.ic) icons[entry.ei] = entry.ic;
+    return icons;
+  }
+
+  // Symbol einer Liste in HA ändern (null = Standard). Braucht Administrator-Rechte.
+  setEntityIcon(entityId, icon) {
+    return this.conn.sendMessagePromise({ type: 'config/entity_registry/update', entity_id: entityId, icon: icon ?? null });
+  }
+
   async getUserData(key) {
     const result = await this.conn.sendMessagePromise({ type: 'frontend/get_user_data', key });
     return result?.value ?? null;

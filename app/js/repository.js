@@ -91,6 +91,7 @@ export class Repository {
   #onlineSince = 0;
   #todosFresh = false; // Listen-Stand stammt aus der laufenden Verbindung
   #statusHooked = false; // start() kann nach Fehlversuchen erneut laufen, der Listener soll nur einmal hängen
+  #listIcons = {}; // entityId -> Symbol aus der Entitätsregistrierung von HA
 
   constructor(ha, store) {
     this.ha = ha;
@@ -109,6 +110,7 @@ export class Repository {
           this.#todosFresh = false;
           setTimeout(() => this.#flush(), 300);
           this.#syncUserMaps();
+          this.#loadListIcons();
         }
       });
     }
@@ -117,7 +119,28 @@ export class Repository {
       this.#todosFresh = true;
       this.#syncLists(todos);
     });
+    this.#loadListIcons();
     setTimeout(() => this.#flush(), 300);
+  }
+
+  // Symbole der Listen aus HA holen und an die Listen hängen (list.icon). Fehlt die Berechtigung oder klappt es nicht,
+  // bleibt es beim Symbol aus den Attributen der Entität oder beim Punkt.
+  async #loadListIcons() {
+    try {
+      this.#listIcons = await this.ha.getTodoIcons();
+      if (this.#lastTodos) this.#syncLists(this.#lastTodos);
+    } catch (err) {
+      console.warn('Symbole der Listen nicht geladen', err);
+    }
+  }
+
+  // Symbol einer Liste in HA setzen (null = Standard). Gilt danach auch in HA selbst.
+  async setListIcon(entityId, icon) {
+    if (this.offline) throw new OfflineError();
+    await this.ha.setEntityIcon(entityId, icon);
+    this.#listIcons = { ...this.#listIcons, [entityId]: icon };
+    if (!icon) delete this.#listIcons[entityId];
+    if (this.#lastTodos) this.#syncLists(this.#lastTodos);
   }
 
   // Eigene Zuordnungen mit Home Assistant abgleichen: aktuellen Stand holen, eigene wartende Änderungen darauf anwenden.
@@ -326,6 +349,7 @@ export class Repository {
         available: entity.state !== 'unavailable' && entity.state !== 'unknown',
         featureBits: entity.attributes.supported_features ?? 0,
         features: decodeFeatures(entity.attributes.supported_features),
+        icon: this.#listIcons[entity.entity_id] ?? entity.attributes.icon ?? null,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de'));
     // Deaktivierte Listen werden weder geladen noch angezeigt (Einstellungen bleiben die einzige Stelle, an der sie auftauchen).

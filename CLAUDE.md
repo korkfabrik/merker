@@ -53,6 +53,7 @@ Einmal pro Umgebung: `npm run setup` (installiert Playwright und Chromium).
 - Einstellungen auf dem Gerät: localStorage-Schlüssel beginnen alle mit `merker.`. Abmelden löscht Anmeldung, Stand, Warteschlange und persönliche Verläufe, Aussehen bleibt.
 - Pro HA-Benutzer (alle Geräte): eigene Bilder und Abteilungen der Einkaufsartikel über `frontend/set_user_data` (Schlüssel `merker_shop_icons`, `merker_shop_sections`). Immer nur einzelne Einträge auf den frisch geholten Stand anwenden, nie die ganze Zuordnung blind schreiben.
 - Neue Listen nur über den Config-Flow von "Local To-do".
+- Listen-Symbole (`js/listicons.js`): Symbol kommt aus der Entitätsregistrierung von HA (`config/entity_registry/list_for_display`, Feld `ic`), sonst aus `attributes.icon`. Merker schreibt es mit `config/entity_registry/update` (nur Admin). 44 Symbole sind eingebaut (`js/listicon-paths.js`, erzeugt mit `node scripts/gen-listicons.mjs` aus `@mdi/js`), alle anderen holt Merker aus `/static/mdi/` des HA-Frontends (interner Weg, kann sich ändern, dann Punkt) und merkt sie sich in `merker.iconCache`. Anzeige nur bei Einstellung "Symbol" (`merker.listMarker`).
 
 ## Design-Entscheidungen (nicht ohne Rückfrage ändern)
 
