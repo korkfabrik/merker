@@ -975,14 +975,14 @@ body {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
   padding-left: 12px;
   padding-right: 10px;
 }
 
 .tile-icon {
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
 }
 
 .tile-text {
@@ -992,10 +992,12 @@ body {
   gap: 4px;
 }
 
-.list-tile.with-icon .list-tile-name {
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  overflow-wrap: break-word;
+/* Name und Anzahl je eine Zeile, zu lang wird mit … gekürzt */
+.list-tile.with-icon .list-tile-name,
+.list-tile.with-icon .list-tile-count {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .list-tile.with-icon .tile-marks {
@@ -1004,6 +1006,20 @@ body {
   right: 12px;
   float: none;
   margin: 0;
+}
+
+/* Überfällige auf Kacheln mit Symbol: kleiner roter Zähler (6px Ecken wie andere Zähler) */
+.tile-overdue {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  vertical-align: 1px;
 }
 
 .list-tile.with-icon.has-marks .tile-text {

@@ -74,6 +74,7 @@
   "home.newList": "+ Neue Liste",
   "home.noLists": "Keine To-do-Listen in Home Assistant gefunden.",
   "home.nothingDue": "Nichts fällig. 🎉",
+  "home.overdueCount": "{n} überfällig",
   "home.overdueSuffix": ", {n} überfällig",
   "home.pinned": "Angeheftet",
   "home.showAll": "Alle {n} anzeigen",

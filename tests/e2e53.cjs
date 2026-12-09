@@ -55,10 +55,12 @@ const ok = (name) => console.log('OK  ', name);
     const sym = el.querySelector('.tile-icon').getBoundingClientRect();
     const name = el.querySelector('.list-tile-name').getBoundingClientRect();
     const count = el.querySelector('.list-tile-count').getBoundingClientRect();
-    return { symW: sym.width, nameLeft: name.left - sym.right, countLeft: count.left - sym.right };
+    return { symW: sym.width, nameLeft: name.left - sym.right, countLeft: count.left - sym.right, nameH: name.height, countH: count.height, badge: el.querySelector('.tile-overdue')?.textContent ?? null };
   });
-  assert.ok(layoutA.symW >= 28 && layoutA.nameLeft > 4 && layoutA.countLeft > 4, JSON.stringify(layoutA));
-  ok('Einkaufsliste: Wagen rechts, Symbol groß links, Name und Anzahl eingerückt');
+  assert.ok(layoutA.symW >= 18 && layoutA.symW <= 26 && layoutA.nameLeft > 4 && layoutA.countLeft > 4, JSON.stringify(layoutA));
+  assert.ok(layoutA.nameH < 28 && layoutA.countH < 24, `Name oder Anzahl zweizeilig: ${JSON.stringify(layoutA)}`);
+  assert.equal(layoutA.badge, '1', 'Überfälliges als roter Zähler');
+  ok('Einkaufsliste: Wagen rechts, Symbol links, Name und Anzahl einzeilig eingerückt, Überfälliges als Zähler');
 
   // 3. Einstellungen der Liste: Symbol wählen schreibt in HA
   await page.evaluate(() => { location.hash = '#/einstellungen/todo.haushalt'; });

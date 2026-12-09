@@ -137,7 +137,13 @@ export function renderLists(root, ctx) {
           )
         : null;
     const name = h('span', { class: 'list-tile-name' }, symbol ? null : marks, list.name);
-    const countLine = h('span', { class: 'list-tile-count' }, count, overdue ? h('span', { class: 'has-overdue' }, t('home.overdueSuffix', { n: overdue })) : null);
+    // Mit Symbol ist die Zeile schmaler: Überfälliges als kleiner roter Zähler statt als Text, damit nichts abgeschnitten wird
+    const overdueMark = overdue
+      ? symbol
+        ? h('span', { class: 'tile-overdue', title: t('home.overdueCount', { n: overdue }), 'aria-label': t('home.overdueCount', { n: overdue }) }, String(overdue))
+        : h('span', { class: 'has-overdue' }, t('home.overdueSuffix', { n: overdue }))
+      : null;
+    const countLine = h('span', { class: 'list-tile-count' }, count, overdueMark);
     // Mit Symbol: Symbol groß links, Name und Anzahl eingerückt daneben. Ohne: Punkt vor dem Namen wie bisher.
     const body = symbol ? [marks, iconElement(symbol, 'list-icon tile-icon'), h('span', { class: 'tile-text' }, name, countLine)] : [name, countLine];
     return h(
