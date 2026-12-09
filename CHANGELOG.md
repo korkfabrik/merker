@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.5.1
+
+Listen-Kacheln mit Symbol: Das Symbol steht groß links, Name und Anzahl stehen eingerückt daneben. Stecknadel und Einkaufswagen bleiben rechts oben. Ohne Symbol oder bei Einstellung Punkt bleibt die Kachel wie bisher.
+
 ## Version 1.5.0
 
 Startseite, Woche und Suche: Der Listenname steht nicht mehr unter dem Titel, wo sonst die Beschreibung steht, sondern rechtsbündig unter dem Datum, in Listenfarbe und mit dem Listen-Symbol dahinter (bei Einstellung Symbol). Links davon steht jetzt eine Zeile Beschreibung, auch auf der Startseite. In allen Listen zeigt die Beschreibung nur ihre erste Zeile, folgen weitere, steht "…" dahinter.

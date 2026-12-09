@@ -969,9 +969,45 @@ body {
   display: none;
 }
 
+/* Kachel mit Symbol: Symbol groß links, Name und Anzahl eingerückt daneben, Stecknadel und Wagen rechts oben */
+.list-tile.with-icon {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-left: 12px;
+  padding-right: 10px;
+}
+
 .tile-icon {
-  margin-right: 6px;
-  vertical-align: -4px;
+  width: 30px;
+  height: 30px;
+}
+
+.tile-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.list-tile.with-icon .list-tile-name {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.list-tile.with-icon .tile-marks {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  float: none;
+  margin: 0;
+}
+
+.list-tile.with-icon.has-marks .tile-text {
+  padding-right: 18px;
 }
 
 .pick-icon {

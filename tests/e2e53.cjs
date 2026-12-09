@@ -50,7 +50,15 @@ const ok = (name) => console.log('OK  ', name);
   });
   assert.ok(pos.gapToRight < 30 && pos.gapToIcon > 40, JSON.stringify(pos));
   await page.evaluate(() => localStorage.removeItem('merker.shoppingLists'));
-  ok('Einkaufsliste: Wagen rechts, Symbol links');
+  // Symbol groß links, Name und Anzahl eingerückt rechts daneben
+  const layoutA = await tile('Einkaufsliste').evaluate((el) => {
+    const sym = el.querySelector('.tile-icon').getBoundingClientRect();
+    const name = el.querySelector('.list-tile-name').getBoundingClientRect();
+    const count = el.querySelector('.list-tile-count').getBoundingClientRect();
+    return { symW: sym.width, nameLeft: name.left - sym.right, countLeft: count.left - sym.right };
+  });
+  assert.ok(layoutA.symW >= 28 && layoutA.nameLeft > 4 && layoutA.countLeft > 4, JSON.stringify(layoutA));
+  ok('Einkaufsliste: Wagen rechts, Symbol groß links, Name und Anzahl eingerückt');
 
   // 3. Einstellungen der Liste: Symbol wählen schreibt in HA
   await page.evaluate(() => { location.hash = '#/einstellungen/todo.haushalt'; });

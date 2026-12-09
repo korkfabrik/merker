@@ -123,28 +123,30 @@ export function renderLists(root, ctx) {
   const tiles = orderLists(state.lists, layout).filter((list) => !layout.hidden.includes(list.id)).map((list) => {
     const overdue = (state.items[list.id] ?? []).filter((item) => isOverdue(item, now)).length;
     const count = list.available ? t('common.openCount', { n: list.open }) : t('home.unavailable');
+    const symbol = shownIcon(list);
+    const pinned = layout.pinned.includes(list.id);
+    const shopping = isShoppingList(list.id);
+    // Stecknadel und Einkaufswagen rechtsbündig oben auf der Kachel
+    const marks =
+      pinned || shopping
+        ? h(
+            'span',
+            { class: 'tile-marks' },
+            pinned ? h('span', { class: 'tile-pin', title: t('home.pinned'), role: 'img', 'aria-label': t('home.pinned') }, icon('pin', 16)) : null,
+            shopping ? h('span', { class: 'tile-cart', 'aria-hidden': 'true' }, '🛒') : null,
+          )
+        : null;
+    const name = h('span', { class: 'list-tile-name' }, symbol ? null : marks, list.name);
+    const countLine = h('span', { class: 'list-tile-count' }, count, overdue ? h('span', { class: 'has-overdue' }, t('home.overdueSuffix', { n: overdue })) : null);
+    // Mit Symbol: Symbol groß links, Name und Anzahl eingerückt daneben. Ohne: Punkt vor dem Namen wie bisher.
+    const body = symbol ? [marks, iconElement(symbol, 'list-icon tile-icon'), h('span', { class: 'tile-text' }, name, countLine)] : [name, countLine];
     return h(
       'li',
       {},
       h(
         'button',
-        { class: 'list-tile press' + (shownIcon(list) ? ' with-icon' : ''), type: 'button', style: hueStyle(list.id), onclick: () => router.go(listPath(list.id)) },
-        h(
-          'span',
-          { class: 'list-tile-name' },
-          // Stecknadel und Einkaufswagen rechtsbündig auf der Kachel (vor dem Text im DOM, damit sie rechts stehen)
-          layout.pinned.includes(list.id) || isShoppingList(list.id)
-            ? h(
-                'span',
-                { class: 'tile-marks' },
-                layout.pinned.includes(list.id) ? h('span', { class: 'tile-pin', title: t('home.pinned'), role: 'img', 'aria-label': t('home.pinned') }, icon('pin', 16)) : null,
-                isShoppingList(list.id) ? h('span', { class: 'tile-cart', 'aria-hidden': 'true' }, '🛒') : null,
-              )
-            : null,
-          shownIcon(list) ? iconElement(shownIcon(list), 'list-icon tile-icon') : null,
-          list.name,
-        ),
-        h('span', { class: 'list-tile-count' }, count, overdue ? h('span', { class: 'has-overdue' }, t('home.overdueSuffix', { n: overdue })) : null),
+        { class: 'list-tile press' + (symbol ? ' with-icon' : '') + (symbol && marks ? ' has-marks' : ''), type: 'button', style: hueStyle(list.id), onclick: () => router.go(listPath(list.id)) },
+        body,
       ),
     );
   });
