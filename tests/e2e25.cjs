@@ -77,7 +77,9 @@ const ok = (n) => console.log('OK  ', n);
   await page.locator('.sheet input[name=title]').fill('Kleine Meldung');
   await page.locator('.sheet button[type=submit]').click();
   await page.waitForFunction(() => /Hinzugefügt zu/.test(document.querySelector('.snackbar').textContent));
-  for (const wait of [50, 600]) {
+  // Erst messen, wenn die Einblend-Animation (Feder, schwingt kurz über) vorbei ist
+  await page.waitForFunction(() => document.querySelector('.snackbar').getAnimations().every((a) => a.playState !== 'running'));
+  for (const wait of [0, 600]) {
     await page.waitForTimeout(wait);
     const sb = await page.locator('.snackbar').boundingBox();
     const fb = await page.locator('#fab').boundingBox();

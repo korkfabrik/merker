@@ -218,6 +218,37 @@ body {
   color: var(--on-surface-variant);
 }
 
+/* Mit Listenname (Startseite, Woche, Suche): links die Beschreibung, rechts Name und Symbol unter dem Datum */
+.item-desc-listed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-desc-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-list {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: hsl(var(--lh, 215) 65% 50%);
+}
+
+.item-list-icon {
+  width: 15px;
+  height: 15px;
+  color: inherit;
+}
+
 /* Beschreibung eine Stufe blasser und kleiner als der Titel, damit lange Listen ruhig bleiben */
 .item-desc {
   flex-basis: 100%;

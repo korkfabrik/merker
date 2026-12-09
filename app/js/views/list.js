@@ -1,6 +1,6 @@
 // Eine Liste: tippen öffnet den Eintrag, nach rechts wischen erledigt (bei erledigten: wieder öffnen), nach links wischen verschiebt in eine andere Liste.
 import { h, icon, emptyState } from '../ui.js';
-import { sortByMode, sortItems, SORT_MODES, isCompleted, isOverdue, isPrio, formatDue, parseChecklist, parseDue, localDateKey, getRecurrence, stripRecurrence, recurrenceLabel } from '../rules.js';
+import { sortByMode, sortItems, SORT_MODES, isCompleted, isOverdue, isPrio, formatDue, parseChecklist, parseDue, localDateKey, getRecurrence, stripRecurrence, recurrenceLabel, descriptionPreview } from '../rules.js';
 import { itemPath } from '../router.js';
 import { isTemporaryUid } from '../repository.js';
 import { attachSwipe } from '../swipe.js';
@@ -9,9 +9,10 @@ import { attachReorder } from '../reorder.js';
 import { errorText } from '../repository.js';
 import { hueStyle, getListSort, setListSort, getSwipeLeft, getSwipeFarDelete } from '../settings.js';
 import { pickChoice } from '../picker.js';
+import { shownIcon, iconElement } from '../listicons.js';
 import { t } from '../i18n.js';
 
-// opts.showList: Listenfarbe als Streifen links und Listenname vor der Beschreibung (Startseite, Suche). opts.hideDescription: Beschreibung weglassen (Startseite). opts.hideDue: Datum nur bei Überfälligem zeigen (Wochenansicht, der Tag steht schon darüber). opts.sorting: Griff statt Wischen und Antippen.
+// opts.showList: Listenfarbe als Streifen links, Listenname (mit Symbol) rechts in der zweiten Zeile (Startseite, Woche, Suche). opts.hideDescription: Beschreibung weglassen. opts.hideDue: Datum nur bei Überfälligem zeigen (Wochenansicht, der Tag steht schon darüber). opts.sorting: Griff statt Wischen und Antippen.
 // Langes Drücken (Finger, 550 ms ohne Bewegung) oder Rechtsklick. Danach kein Klick, der den Dialog öffnen würde.
 export function attachLongPress(row, onLongPress) {
   let timer = null;
@@ -131,12 +132,20 @@ export function itemRow(item, list, ctx, now, opts = {}) {
   const recurrence = getRecurrence(item.description);
   const plainDescription = recurrence ? stripRecurrence(item.description) : item.description;
   const checklist = parseChecklist(plainDescription);
-  const descText = plainDescription && !opts.hideDescription ? (checklist.total ? checklist.rest : plainDescription) : '';
-  const infoText = opts.showList ? [list.name, descText].filter(Boolean).join(' · ') : descText;
+  // Beschreibung: nur die erste Zeile. Folgen weitere, steht "…" dahinter.
+  const preview = !opts.hideDescription ? descriptionPreview(plainDescription) : { first: '', more: false };
+  const descText = preview.first ? (preview.more ? `${preview.first} …` : preview.first) : '';
   const progress = checklist.total
     ? h('span', { class: 'sub-progress' + (checklist.done === checklist.total ? ' is-complete' : ''), title: t('item.subtasksDone') }, `${checklist.done}/${checklist.total}`)
     : null;
-  const description = infoText || progress ? h('span', { class: 'item-desc' }, progress, infoText) : null;
+  // Mit Listenname (Startseite, Woche, Suche): Name und Symbol rechtsbündig in der zweiten Zeile, unter dem Datum.
+  // Links davon die Beschreibung, damit der Name nicht wie eine Beschreibung aussieht.
+  const listMark = opts.showList
+    ? h('span', { class: 'item-list' }, list.name, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon item-list-icon') : null)
+    : null;
+  const description = descText || progress || listMark
+    ? h('span', { class: 'item-desc' + (listMark ? ' item-desc-listed' : '') }, progress, h('span', { class: 'item-desc-text' }, descText), listMark)
+    : null;
   const handle =
     opts.sorting && !pending
       ? h('span', { class: 'drag-handle', role: 'button', 'aria-label': t('item.dragHandle') }, icon('drag', 24))

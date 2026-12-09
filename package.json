@@ -1,6 +1,6 @@
 {
   "name": "merker",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "description": "Phone-first PWA for Home Assistant to-do lists",
   "type": "module",

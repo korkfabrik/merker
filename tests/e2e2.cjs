@@ -75,8 +75,8 @@ const ok = (name) => { steps.push(name); console.log('OK  ', name); };
   await page.waitForSelector('.sheet input[name=title]');
   const pk = page.locator('.sheet .prio-toggle');
   assert.equal(await pk.getAttribute('aria-pressed'), 'false');
-  const pb = await pk.boundingBox();
-  const tb = await page.locator('.sheet input[name=title]').boundingBox();
+  // Beide im selben Moment messen: der Dialog fährt noch herein, getrennte Messungen passen sonst nicht zusammen
+  const { pb, tb } = await page.evaluate(() => ({ pb: document.querySelector('.sheet .prio-toggle').getBoundingClientRect().toJSON(), tb: document.querySelector('.sheet input[name=title]').getBoundingClientRect().toJSON() }));
   assert.ok(pb.y + pb.height <= tb.y + 1 && pb.x + pb.width > tb.x + tb.width / 2, 'Schalter rechts über dem Titel');
   await pk.click();
   assert.equal(await pk.getAttribute('aria-pressed'), 'true');

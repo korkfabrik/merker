@@ -65,8 +65,9 @@ const ok = (name) => { steps.push(name); console.log('OK  ', name); };
   await page.locator('.more-btn').click();
   await page.waitForFunction(() => document.querySelectorAll('.due-list li.swipe').length === 8);
   assert.equal(await page.locator('.more-btn').innerText(), 'Weniger anzeigen');
-  const descs = await page.locator('.due-list .item-desc').allInnerTexts();
-  assert.ok(descs.every((d) => !d.includes('Langer Text')), 'keine Beschreibung auf der Startseite');
+  // Jede Zeile auf der Startseite nennt rechts ihre Liste (unter dem Datum)
+  const lists = await page.locator('.due-list li.swipe').evaluateAll((els) => els.map((e) => e.querySelector('.item-list')?.textContent ?? ''));
+  assert.ok(lists.every(Boolean), JSON.stringify(lists));
   await page.screenshot({ path: `${SHOTS}/1-alle.png` });
   // Filter wechseln: Ansicht bleibt aufgeklappt
   await page.locator('.filter-chip').nth(1).click();

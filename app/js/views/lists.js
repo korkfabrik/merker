@@ -98,7 +98,7 @@ export function renderLists(root, ctx) {
   const heading = activeFilter ? FILTERS.find(([key]) => key === activeFilter)[2] : t('home.due');
   root.append(h('h2', { class: 'section-title' }, due.length ? `${heading} (${due.length})` : heading));
   if (due.length > 0) {
-    root.append(h('ul', { class: 'plain-list items due-list' }, shown.map(({ list, item }) => itemRow(item, list, ctx, now, { showList: true, hideDescription: true }))));
+    root.append(h('ul', { class: 'plain-list items due-list' }, shown.map(({ list, item }) => itemRow(item, list, ctx, now, { showList: true }))));
     if (due.length > LIMIT) {
       root.append(
         h(

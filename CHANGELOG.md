@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.5.0
+
+Startseite, Woche und Suche: Der Listenname steht nicht mehr unter dem Titel, wo sonst die Beschreibung steht, sondern rechtsbündig unter dem Datum, in Listenfarbe und mit dem Listen-Symbol dahinter (bei Einstellung Symbol). Links davon steht jetzt eine Zeile Beschreibung, auch auf der Startseite. In allen Listen zeigt die Beschreibung nur ihre erste Zeile, folgen weitere, steht "…" dahinter.
+
 ## Version 1.4.1
 
 Die Beschreibung in Listen ist eine Stufe blasser und etwas kleiner, damit lange Listen ruhiger wirken und der Titel ins Auge fällt. Stecknadel und Einkaufswagen stehen rechtsbündig auf der Kachel statt neben dem Namen, so stehen sie nicht mehr neben Punkt oder Listen-Symbol.

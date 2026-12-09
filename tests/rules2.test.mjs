@@ -40,4 +40,10 @@ assert.equal(r.joinChecklist('Text\n✓ 08.11.2026', '- [x] A'), 'Text\n- [x] A\
 assert.equal(r.joinChecklist('Text  \n\n', ''), 'Text');
 const both = 'Frei\n- [ ] A\n- [ ] B';
 assert.equal(r.joinChecklist(r.splitChecklist(both).text, r.splitChecklist(both).checklist), both);
+// Vorschau der Beschreibung in Listen: erste Zeile, ob weitere folgen
+assert.deepEqual(r.descriptionPreview('Eine Zeile'), { first: 'Eine Zeile', more: false });
+assert.deepEqual(r.descriptionPreview('Erste\nZweite'), { first: 'Erste', more: true });
+assert.deepEqual(r.descriptionPreview('- [ ] A\nText\n- [x] B'), { first: 'Text', more: false });
+assert.deepEqual(r.descriptionPreview('\n\n  Text  \n\n'), { first: 'Text', more: false });
+assert.deepEqual(r.descriptionPreview(null), { first: '', more: false });
 console.log('rules2 (Wiederholen, Erledigt-Datum, Unteraufgaben ordnen): alle Tests bestanden');

@@ -224,6 +224,15 @@ export function moveChecklistLineToEnd(description, index) {
   return lines.join('\n');
 }
 
+// Vorschau der Beschreibung in Listen: erste Textzeile (ohne Unteraufgaben-Zeilen und Leerzeilen) und ob weitere folgen.
+export function descriptionPreview(description) {
+  const lines = String(description ?? '')
+    .split('\n')
+    .filter((line) => line.trim() && !CHECK_LINE.test(line))
+    .map((line) => line.trim());
+  return { first: lines[0] ?? '', more: lines.length > 1 };
+}
+
 // Beschreibung für den Dialog aufteilen: freier Text (ohne Unteraufgaben) und die Unteraufgaben-Zeilen.
 export function splitChecklist(description) {
   const lines = String(description ?? '').split('\n');

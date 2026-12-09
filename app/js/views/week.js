@@ -78,7 +78,7 @@ export function renderWeek(root, ctx) {
     }
   }
   const rows = (items, hideDue = true) =>
-    h('ul', { class: 'plain-list items' }, sortItems(items).map((item) => itemRow(item, listOf.get(item), ctx, now, { showList: true, hideDescription: true, hideDue })));
+    h('ul', { class: 'plain-list items' }, sortItems(items).map((item) => itemRow(item, listOf.get(item), ctx, now, { showList: true, hideDue })));
 
   // Kopf: KW, Zeitraum und Blättern
   const range = `${shortDay.format(days[0])} – ${shortDay.format(days[6])}`;
