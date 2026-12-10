@@ -143,7 +143,7 @@ export function renderLists(root, ctx) {
         ? h('span', { class: 'tile-overdue', title: t('home.overdueCount', { n: overdue }), 'aria-label': t('home.overdueCount', { n: overdue }) }, String(overdue))
         : h('span', { class: 'has-overdue' }, t('home.overdueSuffix', { n: overdue }))
       : null;
-    const countLine = h('span', { class: 'list-tile-count' }, count, overdueMark);
+    const countLine = h('span', { class: 'list-tile-count' }, symbol ? h('span', { class: 'tile-count-text' }, count) : count, overdueMark);
     // Mit Symbol: Symbol groß links, Name und Anzahl eingerückt daneben. Ohne: Punkt vor dem Namen wie bisher.
     const body = symbol ? [marks, iconElement(symbol, 'list-icon tile-icon'), h('span', { class: 'tile-text' }, name, countLine)] : [name, countLine];
     return h(

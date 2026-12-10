@@ -994,7 +994,7 @@ body {
 
 /* Name und Anzahl je eine Zeile, zu lang wird mit … gekürzt */
 .list-tile.with-icon .list-tile-name,
-.list-tile.with-icon .list-tile-count {
+.list-tile.with-icon .tile-count-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1022,7 +1022,29 @@ body {
   vertical-align: 1px;
 }
 
-.list-tile.with-icon.has-marks .tile-text {
+.list-tile.with-icon .tile-count-text {
+  margin-right: 6px;
+}
+
+.list-tile.with-icon .list-tile-count {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.tile-count-text {
+  min-width: 0;
+}
+
+/* roter Zähler rechtsbündig in der Zeile mit der Anzahl */
+.list-tile.with-icon .tile-overdue {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.list-tile.with-icon.has-marks .list-tile-name {
   padding-right: 18px;
 }
 

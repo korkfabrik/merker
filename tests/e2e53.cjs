@@ -55,12 +55,13 @@ const ok = (name) => console.log('OK  ', name);
     const sym = el.querySelector('.tile-icon').getBoundingClientRect();
     const name = el.querySelector('.list-tile-name').getBoundingClientRect();
     const count = el.querySelector('.list-tile-count').getBoundingClientRect();
-    return { symW: sym.width, nameLeft: name.left - sym.right, countLeft: count.left - sym.right, nameH: name.height, countH: count.height, badge: el.querySelector('.tile-overdue')?.textContent ?? null };
+    return { symW: sym.width, nameLeft: name.left - sym.right, countLeft: count.left - sym.right, nameH: name.height, countH: count.height, badge: el.querySelector('.tile-overdue')?.textContent ?? null, badgeGap: el.getBoundingClientRect().right - el.querySelector('.tile-overdue').getBoundingClientRect().right };
   });
   assert.ok(layoutA.symW >= 18 && layoutA.symW <= 26 && layoutA.nameLeft > 4 && layoutA.countLeft > 4, JSON.stringify(layoutA));
   assert.ok(layoutA.nameH < 28 && layoutA.countH < 24, `Name oder Anzahl zweizeilig: ${JSON.stringify(layoutA)}`);
   assert.equal(layoutA.badge, '1', 'Überfälliges als roter Zähler');
-  ok('Einkaufsliste: Wagen rechts, Symbol links, Name und Anzahl einzeilig eingerückt, Überfälliges als Zähler');
+  assert.ok(layoutA.badgeGap >= 6 && layoutA.badgeGap <= 16, `Zähler nicht rechtsbündig: ${JSON.stringify(layoutA)}`);
+  ok('Einkaufsliste: Wagen rechts, Symbol links, Name und Anzahl einzeilig eingerückt, Überfälliges als Zähler rechtsbündig');
 
   // 3. Einstellungen der Liste: Symbol wählen schreibt in HA
   await page.evaluate(() => { location.hash = '#/einstellungen/todo.haushalt'; });
