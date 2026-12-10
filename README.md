@@ -26,7 +26,7 @@ Merker is a small web app (PWA) that runs directly on your Home Assistant server
 - **Offline:** shows the last known state without a connection and queues your changes until Home Assistant is back.
 - **Android integration:** share text or links from any app into a new task, app shortcuts for "New task" and the shopping list, share a list as text.
 - **List icons:** optionally the list's icon from Home Assistant in the list color instead of the colored dot. Pick one of 44 icons in Merker (saved in Home Assistant), any other icon set in Home Assistant is shown too.
-- **More:** search across all lists, drag to reorder, list colors, pin, hide or disable lists, create new local lists, paste several lines to create several tasks, links and phone numbers as buttons, light and dark mode, accent colors, compact view, keyboard shortcuts on desktop (`/` search, `n` new task).
+- **More:** search across all lists, drag to reorder, list colors, pin, hide or disable lists, create new local lists with color, icon and shopping view in one step, paste several lines to create several tasks, links and phone numbers as buttons, light and dark mode, accent colors, compact view, keyboard shortcuts on desktop (`/` search, `n` new task).
 - **Languages:** English and German.
 
 Merker only offers what the integration behind a list supports. A read-only list stays read-only.
@@ -93,7 +93,7 @@ npm run screenshots           # screenshots for this README
 - `scripts/`: set the version, build a zip, screenshots
 - `ha/`: update script for Home Assistant
 - `CHANGELOG.md`: all versions (German)
-- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 49 browser tests with more than 200 checks against a mock Home Assistant server.
+- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 50 browser tests with more than 200 checks against a mock Home Assistant server.
 
 ## License
 

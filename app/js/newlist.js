@@ -1,8 +1,33 @@
-// "Neue Liste": fragt den Namen und legt eine lokale To-do-Liste in Home Assistant an.
+// "Neue Liste": fragt Name, Farbe, Symbol und Einkaufsliste und legt eine lokale To-do-Liste in Home Assistant an.
 import { h } from './ui.js';
 import { errorText } from './repository.js';
 import { listPath } from './router.js';
 import { t } from './i18n.js';
+import { LIST_HUES, getListHue, setListHue, setShoppingList } from './settings.js';
+import { LIST_ICON_NAMES, iconElement } from './listicons.js';
+
+// Erste Farbe, die noch keine Liste hat
+function freeHue(lists) {
+  const used = new Set(lists.map((list) => getListHue(list.id)));
+  return LIST_HUES.find((hue) => !used.has(hue)) ?? LIST_HUES[lists.length % LIST_HUES.length];
+}
+
+// Reihe zum Wählen: alle Knöpfe einer Gruppe, gewählt ist der mit aria-pressed="true"
+function choiceRow(className, items, onPick) {
+  const buttons = items.map(({ value, content, attrs }, index) =>
+    h('button', {
+      class: className + ' press',
+      type: 'button',
+      'aria-pressed': String(index === 0),
+      ...attrs,
+      onclick: (event) => {
+        for (const other of buttons) other.setAttribute('aria-pressed', String(other === event.currentTarget));
+        onPick(value);
+      },
+    }, content),
+  );
+  return buttons;
+}
 
 export function openNewList({ store, repo, toast, router }) {
   let closed = false;
@@ -11,13 +36,33 @@ export function openNewList({ store, repo, toast, router }) {
 
   const name = h('input', { class: 'field-input', type: 'text', autocapitalize: 'sentences', enterkeyhint: 'done' });
   const error = h('p', { class: 'form-error', hidden: true });
+  let hue = freeHue(store.get().lists);
+  let chosenIcon = null;
+  const hues = [hue, ...LIST_HUES.filter((value) => value !== hue)];
+  const colorRow = h('div', { class: 'newlist-row newlist-colors', role: 'group', 'aria-label': t('listSettings.color') },
+    choiceRow('swatch', hues.map((value) => ({ value, attrs: { style: `--lh:${value}`, 'aria-label': t('color.swatch', { value }) } })), (value) => {
+      hue = value;
+      form.style.setProperty('--lh', value);
+    }),
+  );
+  const iconRow = h('div', { class: 'newlist-row newlist-icons', role: 'group', 'aria-label': t('listSettings.icon') },
+    choiceRow('icon-choice', [
+      { value: null, content: h('span', { class: 'pick-dot' }), attrs: { 'aria-label': t('listSettings.iconDefault'), title: t('listSettings.iconDefault') } },
+      ...LIST_ICON_NAMES.map((value) => ({ value, content: iconElement(value, 'list-icon'), attrs: { 'aria-label': value.replace(/^mdi:/, ''), title: value.replace(/^mdi:/, '') } })),
+    ], (value) => { chosenIcon = value; }),
+  );
+  const shopping = h('input', { type: 'checkbox', role: 'switch', class: 'switch', 'aria-label': t('listSettings.shopping') });
+  const shoppingSwitch = h('label', { class: 'switch-row newlist-switch' }, h('span', { class: 'set-switch-text' }, h('span', {}, t('listSettings.shopping')), h('span', { class: 'set-hint' }, t('newList.shoppingHint'))), shopping);
   const save = h('button', { class: 'btn btn-primary press', type: 'submit', disabled: true }, t('newList.create'));
   const form = h(
     'form',
-    { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('newList.title') },
+    { class: 'sheet newlist-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('newList.title'), style: `--lh:${hue}` },
     h('div', { class: 'sheet-handle' }),
     h('h2', { class: 'pick-title' }, t('newList.title')),
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, t('newList.name')), name),
+    h('div', { class: 'newlist-group' }, h('span', { class: 'field-label' }, t('listSettings.color')), colorRow),
+    h('div', { class: 'newlist-group' }, h('span', { class: 'field-label' }, t('listSettings.icon')), iconRow),
+    shoppingSwitch,
     h('p', { class: 'hint newlist-hint' }, t('newList.localHint')),
     error,
     h('div', { class: 'sheet-actions' }, save),
@@ -48,6 +93,7 @@ export function openNewList({ store, repo, toast, router }) {
     save.disabled = true;
     save.textContent = t('newList.creating');
     const known = new Set(store.get().lists.map((list) => list.id));
+    const choice = { hue, icon: chosenIcon, shopping: shopping.checked };
     try {
       await repo.createList(text);
     } catch (err) {
@@ -65,6 +111,14 @@ export function openNewList({ store, repo, toast, router }) {
     const open = (state) => {
       const fresh = state.lists.find((list) => !known.has(list.id));
       if (!fresh) return false;
+      setListHue(fresh.id, choice.hue);
+      if (choice.shopping) setShoppingList(fresh.id, true);
+      if (choice.icon) {
+        repo.setListIcon(fresh.id, choice.icon).catch((err) => {
+          const reason = err?.code === 'unauthorized' ? t('error.adminRequired') : errorText(err);
+          toast.show(t('newList.iconFailed', { error: reason }), { error: true });
+        });
+      }
       setTimeout(() => router.go(listPath(fresh.id)), 300);
       return true;
     };

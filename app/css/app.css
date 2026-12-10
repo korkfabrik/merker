@@ -1059,7 +1059,57 @@ body {
   color: inherit;
 }
 
-/* Auswahl des Symbols in den Einstellungen der Liste */
+/* Neue Liste: Farbe und Symbol je in einer Reihe, Symbole seitlich scrollbar */
+.newlist-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.newlist-row {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.newlist-colors {
+  flex-wrap: wrap;
+}
+
+.newlist-icons {
+  overflow-x: auto;
+  margin: 0 -20px;
+  padding: 2px 20px 6px;
+  scrollbar-width: thin;
+}
+
+.newlist-icons .icon-choice {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.newlist-icons .icon-choice[aria-pressed='true'] {
+  border-color: hsl(var(--lh) 65% 50%);
+  background: hsl(var(--lh) 65% 50% / 0.14);
+  color: hsl(var(--lh) 65% 50%);
+}
+
+.newlist-switch {
+  padding: 0;
+}
+
+/* Auswahl des Symbols in den Einstellungen der Liste: Zeile so breit wie die Karte, bündig mit dem Titel, Pfeil rechts */
+.group-body > .icon-pick {
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  padding: 6px 0;
+}
+
+.icon-current .pick-dot {
+  margin-right: 14px;
+}
+
 .icon-current {
   flex: 1;
   display: flex;

@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.6.0
+
+Beim Anlegen einer neuen Liste lassen sich Farbe, Symbol und die Einkaufsansicht gleich mitwählen. Vorgewählt ist eine Farbe, die noch keine Liste hat. In den Einstellungen einer Liste steht die Zeile für das Symbol jetzt bündig unter dem Titel, der Pfeil sitzt rechts.
+
 ## Version 1.5.3
 
 Der rote Zähler für Überfällige auf Listen-Kacheln mit Symbol steht jetzt rechtsbündig in der Zeile mit der Anzahl.
