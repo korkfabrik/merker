@@ -38,6 +38,19 @@ const until = async (fn, ms = 5000) => {
     assert.ok(!used.includes(first), `vorgewählt ist eine freie Farbe: ${first} ${used}`);
     ok('Dialog zeigt Farbe (freie vorgewählt), Symbol und Einkaufsliste');
 
+    // Anlegen oben rechts im Kopf, bleibt auch bei wenig Platz (offene Tastatur) sichtbar
+    await page.setViewportSize({ width: 412, height: 420 });
+    await page.locator('.newlist-sheet').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+    await page.waitForFunction(() => document.querySelector('.newlist-sheet').getAnimations().length === 0);
+    const pos = await page.evaluate(() => {
+      const btn = document.querySelector('.newlist-sheet button[type="submit"]');
+      const r = btn.getBoundingClientRect();
+      return { inBand: Boolean(btn.closest('.sheet-band')), top: r.top, bottom: r.bottom, right: innerWidth - r.right, vh: innerHeight };
+    });
+    assert.ok(pos.inBand && pos.top >= 0 && pos.bottom <= pos.vh && pos.right < 40, `Anlegen nicht oben rechts sichtbar: ${JSON.stringify(pos)}`);
+    await page.setViewportSize({ width: 412, height: 860 });
+    ok('Anlegen oben rechts, auch nach Scrollen bei wenig Platz sichtbar');
+
     await page.fill('.newlist-sheet .field-input', 'Garten');
     const swatch = page.locator('.newlist-colors .swatch').nth(3);
     const hue = Number(await swatch.evaluate((e) => getComputedStyle(e).getPropertyValue('--lh').trim()));

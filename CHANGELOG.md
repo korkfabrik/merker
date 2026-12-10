@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.6.1
+
+Der Dialog "Neue Liste" ist aufgebaut wie "Neue Aufgabe": Kopf in der gewählten Farbe, "Anlegen" oben rechts. Der Kopf bleibt beim Scrollen stehen, so ist der Knopf auch mit offener Tastatur sichtbar.
+
 ## Version 1.6.0
 
 Beim Anlegen einer neuen Liste lassen sich Farbe, Symbol und die Einkaufsansicht gleich mitwählen. Vorgewählt ist eine Farbe, die noch keine Liste hat. In den Einstellungen einer Liste steht die Zeile für das Symbol jetzt bündig unter dem Titel, der Pfeil sitzt rechts.

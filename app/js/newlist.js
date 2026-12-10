@@ -53,19 +53,18 @@ export function openNewList({ store, repo, toast, router }) {
   );
   const shopping = h('input', { type: 'checkbox', role: 'switch', class: 'switch', 'aria-label': t('listSettings.shopping') });
   const shoppingSwitch = h('label', { class: 'switch-row newlist-switch' }, h('span', { class: 'set-switch-text' }, h('span', {}, t('listSettings.shopping')), h('span', { class: 'set-hint' }, t('newList.shoppingHint'))), shopping);
-  const save = h('button', { class: 'btn btn-primary press', type: 'submit', disabled: true }, t('newList.create'));
+  const save = h('button', { class: 'btn btn-primary btn-compact press', type: 'submit', disabled: true }, t('newList.create'));
   const form = h(
     'form',
     { class: 'sheet newlist-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('newList.title'), style: `--lh:${hue}` },
-    h('div', { class: 'sheet-handle' }),
-    h('h2', { class: 'pick-title' }, t('newList.title')),
+    // Kopf wie bei "Neue Aufgabe": in der Listenfarbe, Anlegen oben rechts, bleibt beim Scrollen und mit Tastatur sichtbar
+    h('div', { class: 'sheet-band' }, h('div', { class: 'sheet-handle' }), h('div', { class: 'sheet-head' }, h('h2', { class: 'sheet-band-name' }, t('newList.title')), save)),
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, t('newList.name')), name),
     h('div', { class: 'newlist-group' }, h('span', { class: 'field-label' }, t('listSettings.color')), colorRow),
     h('div', { class: 'newlist-group' }, h('span', { class: 'field-label' }, t('listSettings.icon')), iconRow),
     shoppingSwitch,
     h('p', { class: 'hint newlist-hint' }, t('newList.localHint')),
     error,
-    h('div', { class: 'sheet-actions' }, save),
   );
   const root = h('div', { class: 'sheet-root' }, h('div', { class: 'sheet-scrim', onclick: () => close() }), form);
 

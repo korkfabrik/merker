@@ -1099,6 +1099,10 @@ body {
   padding: 0;
 }
 
+.newlist-sheet .sheet-band-name {
+  margin: 0;
+}
+
 /* Auswahl des Symbols in den Einstellungen der Liste: Zeile so breit wie die Karte, bündig mit dem Titel, Pfeil rechts */
 .group-body > .icon-pick {
   width: calc(100% - 32px);
