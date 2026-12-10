@@ -97,7 +97,7 @@ export function keepTyping(control) {
   };
 }
 
-// Ganzer Dialog: Wer in einem Textfeld tippt und dann einen Knopf, ein Kästchen oder das Datumsfeld antippt, landet danach
+// Ganzer Dialog: Wer in einem Textfeld tippt und dann einen Knopf, ein Kästchen, einen Schalter oder das Datumsfeld antippt, landet danach
 // wieder im Textfeld, die Tastatur bleibt bzw. kommt zurück. Öffnet der Knopf ein Auswahlfenster (Wiederholen, Liste),
 // geht der Fokus erst nach dessen Schließen zurück, beim Datumsfeld nach der Wahl oder dem Abbruch.
 // Setzt die Aktion selbst den Fokus in ein Textfeld (zum Beispiel "+ Unteraufgabe") oder schließt den Dialog, passiert nichts.
@@ -107,7 +107,7 @@ export function keepKeyboard(form) {
     'pointerdown',
     (event) => {
       const active = document.activeElement;
-      const control = event.target.closest?.('button, [role=checkbox], input[type=date]');
+      const control = event.target.closest?.('button, [role=checkbox], .switch-row, input[type=date]');
       typing = control && form.contains(active) && active?.matches?.(TEXT_FIELD) && control !== active ? active : null;
     },
     true,
@@ -124,7 +124,7 @@ export function keepKeyboard(form) {
     setTimeout(back, 0);
   };
   form.addEventListener('click', (event) => {
-    if (typing && event.target.closest?.('button, [role=checkbox]')) restore();
+    if (typing && event.target.closest?.('button, [role=checkbox], .switch-row')) restore();
   });
   form.addEventListener('change', (event) => {
     if (typing && event.target.type === 'date') restore();

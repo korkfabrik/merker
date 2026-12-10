@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.6.2
+
+Im Dialog "Neue Liste" bleibt die Tastatur offen, wenn man beim Tippen des Namens Farbe, Symbol oder den Schalter Einkaufsliste antippt. Schalter in anderen Dialogen behalten die Tastatur ebenso.
+
 ## Version 1.6.1
 
 Der Dialog "Neue Liste" ist aufgebaut wie "Neue Aufgabe": Kopf in der gewählten Farbe, "Anlegen" oben rechts. Der Kopf bleibt beim Scrollen stehen, so ist der Knopf auch mit offener Tastatur sichtbar.

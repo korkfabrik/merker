@@ -52,6 +52,16 @@ const until = async (fn, ms = 5000) => {
     ok('Anlegen oben rechts, auch nach Scrollen bei wenig Platz sichtbar');
 
     await page.fill('.newlist-sheet .field-input', 'Garten');
+    // Beim Tippen Farbe, Symbol und Schalter wählen: Fokus (Tastatur) bleibt im Namen
+    const nameFocused = () => page.evaluate(() => document.activeElement?.classList.contains('field-input'));
+    for (const sel of ['.newlist-colors .swatch >> nth=1', '.newlist-icons .icon-choice >> nth=2', '.newlist-switch']) {
+      await page.locator('.newlist-sheet .field-input').focus();
+      await page.locator(sel).click();
+      await until(nameFocused, 2000).catch(() => { throw new Error(`Tastatur würde sich schließen: ${sel}`); });
+    }
+    await page.locator('.newlist-switch').click();
+    assert.ok(!(await page.locator('.newlist-switch input').isChecked()), 'Schalter wieder aus');
+    ok('Farbe, Symbol und Schalter lassen die Tastatur offen');
     const swatch = page.locator('.newlist-colors .swatch').nth(3);
     const hue = Number(await swatch.evaluate((e) => getComputedStyle(e).getPropertyValue('--lh').trim()));
     await swatch.click();

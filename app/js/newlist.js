@@ -1,5 +1,5 @@
 // "Neue Liste": fragt Name, Farbe, Symbol und Einkaufsliste und legt eine lokale To-do-Liste in Home Assistant an.
-import { h } from './ui.js';
+import { h, keepKeyboard } from './ui.js';
 import { errorText } from './repository.js';
 import { listPath } from './router.js';
 import { t } from './i18n.js';
@@ -130,6 +130,8 @@ export function openNewList({ store, repo, toast, router }) {
     const timer = setTimeout(stop, 8000);
   });
 
+  // Farbe, Symbol oder Schalter antippen lässt die Tastatur offen
+  keepKeyboard(form);
   document.body.append(root);
   window.addEventListener('popstate', onPop);
   document.addEventListener('keydown', onKey);
