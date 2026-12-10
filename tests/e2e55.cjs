@@ -85,6 +85,15 @@ const until = async (fn, ms = 5000) => {
     await page.waitForFunction(() => document.querySelector('#fab').hidden && !document.querySelector('#btn-view').hidden);
     ok('Farbe, Einkaufsliste und Symbol übernommen');
 
+    // Listenansicht: Symbol in Listenfarbe vor dem Namen oben
+    await page.waitForFunction(() => document.querySelector('#view-title .title-icon path')?.getAttribute('d'));
+    const head = await page.evaluate(() => {
+      const el = document.querySelector('#view-title .title-icon');
+      return { hue: Number(getComputedStyle(el).getPropertyValue('--lh').trim()), first: el === document.querySelector('#view-title').firstChild, text: document.querySelector('#view-title').textContent };
+    });
+    assert.deepEqual(head, { hue, first: true, text: 'Garten' });
+    ok('Listenansicht: farbiges Symbol vor dem Namen');
+
     // 2. Kachel auf der Startseite
     await page.evaluate(() => { location.hash = '#/'; });
     const tile = page.locator('.list-tile', { hasText: 'Garten' });

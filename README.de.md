@@ -25,7 +25,7 @@ Merker ist eine kleine Web-App (PWA), die direkt auf deinem Home-Assistant-Serve
 - **Einkaufsansicht:** Liste als Einkaufsliste markieren und große Kacheln mit Bildern bekommen, sortiert nach Abteilung im Laden. Zuletzt Gekauftes ist einen Tipp entfernt. Eigene Bilder und Abteilungen gelten auf allen Geräten desselben HA-Benutzers.
 - **Offline:** zeigt ohne Verbindung den letzten Stand und sammelt Änderungen, bis Home Assistant wieder erreichbar ist.
 - **Android:** Text oder Links aus jeder App als neue Aufgabe teilen, Kurzbefehle am App-Symbol für "Neue Aufgabe" und die Einkaufsliste, Liste als Text teilen.
-- **Listen-Symbole:** wahlweise das Symbol der Liste aus Home Assistant in der Listenfarbe statt des farbigen Punkts. Auswahl aus 44 Symbolen in Merker (gespeichert in Home Assistant), jedes andere in Home Assistant gesetzte Symbol wird auch angezeigt.
+- **Listen-Symbole:** wahlweise das Symbol der Liste aus Home Assistant in der Listenfarbe statt des farbigen Punkts, auch oben vor dem Namen in der Liste. Auswahl aus 44 Symbolen in Merker (gespeichert in Home Assistant), jedes andere in Home Assistant gesetzte Symbol wird auch angezeigt.
 - **Außerdem:** Suche über alle Listen, Reihenfolge per Ziehen, Listenfarben, Listen anheften, ausblenden oder deaktivieren, neue lokale Listen anlegen (Farbe, Symbol und Einkaufsansicht gleich mit wählen), mehrere Zeilen einfügen für mehrere Aufgaben, Links und Telefonnummern als Knöpfe, hell und dunkel, Akzentfarben, kompakte Ansicht, Tastenkürzel am PC (`/` Suche, `n` neue Aufgabe).
 - **Sprachen:** Deutsch und Englisch.
 

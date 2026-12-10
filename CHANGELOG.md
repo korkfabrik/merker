@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.7.0
+
+In der Listenansicht steht oben vor dem Namen das Symbol der Liste in ihrer Farbe. Das gilt, wenn unter Darstellung "Symbol" gewählt ist und die Liste ein Symbol hat.
+
 ## Version 1.6.2
 
 Im Dialog "Neue Liste" bleibt die Tastatur offen, wenn man beim Tippen des Namens Farbe, Symbol oder den Schalter Einkaufsliste antippt. Schalter in anderen Dialogen behalten die Tastatur ebenso.

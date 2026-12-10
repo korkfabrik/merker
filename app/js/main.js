@@ -22,7 +22,8 @@ import { t, translateStatic } from './i18n.js';
 import { applyTheme } from './theme.js';
 import { applyCompact, getAppName } from './settings.js';
 import { watchForUpdates } from './update.js';
-import { isShoppingList } from './settings.js';
+import { isShoppingList, hueStyle } from './settings.js';
+import { shownIcon, iconElement } from './listicons.js';
 import { ShoppingBar, renderShopping, addShoppingItem, keepAwake } from './views/shopping.js';
 
 applyTheme();
@@ -146,6 +147,14 @@ function renderNow() {
   title.removeAttribute('role');
   title.removeAttribute('aria-label');
   title.textContent = titleFor(view, state);
+  // Listenansicht: Symbol der Liste in Listenfarbe vor dem Namen (bei Einstellung "Symbol")
+  const titleList = view.name === 'list' ? state.lists.find((list) => list.id === view.id) : null;
+  const titleIcon = shownIcon(titleList);
+  if (titleIcon) {
+    const mark = iconElement(titleIcon, 'list-icon title-icon');
+    mark.setAttribute('style', hueStyle(titleList.id));
+    title.prepend(mark);
+  }
   document.title = view.name === 'lists' ? getAppName() : `${title.textContent} · ${getAppName()}`;
   backButton.hidden = parentPath(route) === null;
   settingsButton.hidden = view.name !== 'lists';

@@ -3223,6 +3223,14 @@ mark.hit {
   opacity: 0.7;
 }
 
+/* Symbol der Liste vor dem Titel der Listenansicht */
+.title-icon {
+  width: 26px;
+  height: 26px;
+  margin-right: 10px;
+  vertical-align: -3px;
+}
+
 #view-title.is-tappable {
   cursor: pointer;
 }
