@@ -39,7 +39,7 @@ const ok = (n) => console.log('OK  ', n);
   await page.locator('.set-row', { hasText: 'Einkaufsliste' }).click();
   await page.waitForSelector('.set-switch');
   assert.match(page.url(), /#\/einstellungen\/todo\.einkaufsliste$/);
-  for (const t of ['Farbe', 'Sortierung', 'Startseite', 'Funktionen']) assert.equal(await page.locator('.static-title', { hasText: t }).count(), 1, t);
+  for (const t of ['Farbe', 'Sortierung', 'Startseite', 'Funktionen']) assert.equal(await page.locator('.section-title', { hasText: t }).count(), 1, t);
   await page.locator('.swatch-custom').first().click();
   await page.locator('.hex-input').first().fill('#00aa44');
   const hues = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('merker.listHues'))));

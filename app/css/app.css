@@ -1106,7 +1106,8 @@ body {
 
 /* Auswahl des Symbols in den Einstellungen der Liste: Zeile so breit wie die Karte, bündig mit dem Titel, Pfeil rechts */
 .group-body > .icon-pick,
-.menu-body > .icon-pick {
+.menu-body > .icon-pick,
+.menu-body > .sort-pick {
   width: calc(100% - 32px);
   margin: 0 16px;
   padding: 6px 0;

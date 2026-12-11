@@ -484,7 +484,7 @@ function appNameField(rerender) {
 }
 
 // Einstellungen einer einzelnen Liste: Farbe, Sortierung, Startseite, Funktionen.
-export function renderListSettings(root, { state, repo, route, toast }) {
+export function renderListSettings(root, { state, repo, route, toast, rerender }) {
   const list = allListsOf(state).find((entry) => entry.id === route.id);
   if (!list) {
     root.append(h('p', { class: 'empty' }, state.status === 'online' ? t('list.gone') : t('list.loading')));
@@ -514,14 +514,15 @@ export function renderListSettings(root, { state, repo, route, toast }) {
   const sortRow = h(
     'button',
     {
-      class: 'set-row icon-pick press',
+      class: 'set-row sort-pick press',
       type: 'button',
       'aria-label': t('listSettings.sortLabel', { list: list.name }),
       onclick: async () => {
         const next = await pickChoice(SORT_MODES, getListSort(list.id), t('list.sortTitle'));
         if (!next) return;
         setListSort(list.id, next);
-        sortName.textContent = SORT_MODES.find(([key]) => key === next)[1];
+        // Nach dem Schließen des Fensters wird die Seite neu aufgebaut, deshalb neu zeichnen statt nur den Text zu tauschen
+        rerender();
       },
     },
     h('span', { class: 'icon-current' }, sortName),

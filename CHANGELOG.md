@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.7.2
+
+Die Einstellungen einer Liste sind aufgebaut wie Darstellung und Bedienung, mit Überschriften über den Karten. Die Sortierung ist eine Zeile, die wie in der Liste ein Fenster von unten öffnet. Auf der Seite Listen steht der farbige Punkt oder das Symbol statt eines Buchstabens, und in der Symbolauswahl ist das gewählte Symbol in der Listenfarbe markiert.
+
 ## Version 1.7.1
 
 Dialoge einheitlicher: Das Menü beim langen Drücken im Einkauf hat oben einen Kopf in der Listenfarbe mit "Speichern" rechts, die Tastatur bleibt beim Antippen einer Menge offen. Die Rückfrage beim Abmelden zeigt einen roten Knopf. In "Darstellung" stehen Hinweise und Akzentfarben bündig mit dem übrigen Inhalt.

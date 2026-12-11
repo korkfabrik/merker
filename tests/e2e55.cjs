@@ -117,15 +117,13 @@ const until = async (fn, ms = 5000) => {
     await page.waitForSelector('.icon-pick');
     const m = await page.evaluate(() => {
       const row = document.querySelector('.icon-pick');
-      const card = row.closest('.settings-group');
-      const range = document.createRange();
-      range.selectNodeContents(card.querySelector('.static-title'));
+      const card = row.closest('.menu-group');
       const first = row.querySelector('.icon-current').firstElementChild.getBoundingClientRect();
       const chevron = row.querySelector('.set-chevron').getBoundingClientRect();
       const c = card.getBoundingClientRect();
-      return { first: first.left, title: range.getBoundingClientRect().left, chevronGap: c.right - chevron.right };
+      return { inset: first.left - c.left, chevronGap: c.right - chevron.right };
     });
-    assert.ok(Math.abs(m.first - m.title) <= 2, `Symbol bündig mit Titel: ${JSON.stringify(m)}`);
+    assert.ok(Math.abs(m.inset - 16) <= 2, `Symbol bündig mit dem Inhalt der Karte: ${JSON.stringify(m)}`);
     assert.ok(m.chevronGap <= 24, `Pfeil rechts: ${JSON.stringify(m)}`);
     ok('Einstellungen: Symbol-Zeile bündig, Pfeil rechts');
 

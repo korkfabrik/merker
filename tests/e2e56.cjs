@@ -83,6 +83,52 @@ const until = async (fn, ms = 5000) => {
     for (const n of [...lefts.notes, lefts.swatch, lefts.seg]) assert.ok(Math.abs(n - lefts.field) <= 2, `nicht bündig: ${JSON.stringify(lefts)}`);
     ok('Darstellung: Hinweise und Farben bündig');
 
+    // 5. Einstellungen einer Liste: Überschriften über den Karten wie in Darstellung, Sortierung als Zeile mit Fenster
+    await page.evaluate(() => { location.hash = '#/einstellungen/todo.haushalt'; });
+    await page.waitForSelector('.icon-pick');
+    assert.equal(await page.locator('.static-title').count(), 0, 'alte Überschriften in der Karte');
+    for (const title of ['Farbe', 'Symbol', 'Sortierung', 'Ansicht', 'Startseite', 'Funktionen']) assert.equal(await page.locator('.settings-section > .section-title', { hasText: title }).count(), 1, title);
+    const sortRow = page.locator('[aria-label="Sortierung Haushalt"]');
+    assert.equal((await sortRow.innerText()).trim(), 'Standard');
+    await sortRow.click();
+    await page.locator('.pick-row', { hasText: 'A bis Z' }).click();
+    await page.waitForFunction(() => document.querySelector('[aria-label="Sortierung Haushalt"]').textContent.trim() === 'A bis Z');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('merker.listSort'))['todo.haushalt']), 'alpha');
+    ok('Einstellungen einer Liste: Aufbau wie Darstellung, Sortierung als Zeile mit Fenster');
+
+    // 6. Symbolauswahl: gewähltes Symbol in Listenfarbe
+    await fetch(`${BASE}/__mock/set-icon?entity=todo.haushalt&icon=mdi:broom`, { method: 'POST' });
+    await page.reload();
+    await page.waitForSelector('.icon-pick');
+    await page.locator('.icon-pick').first().click();
+    const chosen = page.locator('.icon-grid .icon-choice[aria-pressed="true"]');
+    await chosen.waitFor();
+    const ring = await chosen.evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.style.color = `hsl(${getComputedStyle(el).getPropertyValue('--lh').trim()} 65% 50%)`;
+      document.body.append(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      return { border: getComputedStyle(el).borderColor, want };
+    });
+    assert.equal(ring.border, ring.want, "Rahmen nicht in Listenfarbe");
+    await page.keyboard.press('Escape');
+    ok('Symbolauswahl: gewähltes Symbol in Listenfarbe');
+
+    // 7. Seite Listen: Punkt statt Buchstabe, bei Einstellung Symbol das Symbol
+    await page.evaluate(() => { location.hash = '#/einstellungen/listen'; });
+    await page.waitForSelector('.home-row');
+    const marks = () => page.evaluate(() => [...document.querySelectorAll('.home-row')].map((row) => ({ dot: Boolean(row.querySelector('.set-dot .pick-dot')), icon: Boolean(row.querySelector('.set-dot .list-icon')), text: row.querySelector('.set-dot').textContent })));
+    for (const mark of await marks()) assert.deepEqual(mark, { dot: true, icon: false, text: '' });
+    await page.evaluate(() => { location.hash = '#/einstellungen/darstellung'; });
+    await page.locator('.seg-bar[aria-label="Kennzeichen der Listen"] .seg-btn', { hasText: 'Symbol' }).click();
+    await page.evaluate(() => { location.hash = '#/einstellungen/listen'; });
+    await page.waitForSelector('.home-row .set-dot .list-icon');
+    const withIcons = await marks();
+    assert.equal(withIcons.filter((m) => m.icon).length, 1, JSON.stringify(withIcons));
+    assert.equal(withIcons.filter((m) => m.dot).length, withIcons.length - 1, 'Listen ohne Symbol behalten den Punkt');
+    ok('Seite Listen: Punkt, bei Einstellung Symbol das Symbol');
+
     assert.deepEqual(errors, []);
     console.log('\nE2E56 BESTANDEN');
   } catch (err) {
