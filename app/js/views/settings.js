@@ -9,7 +9,7 @@ import { icon } from '../ui.js';
 import { SORT_MODES } from '../rules.js';
 import { ACCENTS, getAccent, setAccent, hexToHue, hueToHex } from '../accent.js';
 import { t, lang, LANGUAGES, getLanguageSetting, setLanguageSetting } from '../i18n.js';
-import { openPicker } from '../picker.js';
+import { openPicker, pickChoice } from '../picker.js';
 import { shownIcon, iconElement, LIST_ICON_NAMES } from '../listicons.js';
 import { getListMarker, setListMarker } from '../settings.js';
 import { errorText } from '../repository.js';
@@ -60,8 +60,9 @@ function group(id, title, hint, ...children) {
 }
 
 // Feste, nicht klappbare Karte (Verbindung oben, Aktionen unten).
+// Abschnitt wie auf den anderen Einstellungsseiten: Überschrift über der Karte
 function card(title, ...children) {
-  return h('section', { class: 'settings-group settings-static' }, h('h2', { class: 'static-title' }, title), h('div', { class: 'group-body' }, children));
+  return h('section', { class: 'settings-section' }, h('h2', { class: 'section-title' }, title), h('div', { class: 'menu-group menu-body' }, children));
 }
 
 // Eigene Farbe: Schieberegler für den Farbton, Anzeige und Eingabe des Hexcodes.
@@ -262,7 +263,7 @@ function listIconCard(list, { repo, toast }) {
     const picked = await openPicker(t('listSettings.iconTitle', { list: list.name }), (close) => [
       h(
         'div',
-        { class: 'icon-grid', role: 'group', 'aria-label': t('listSettings.icon') },
+        { class: 'icon-grid', role: 'group', 'aria-label': t('listSettings.icon'), style: hueStyle(list.id) },
         h('button', { class: 'icon-choice icon-choice-default press', type: 'button', 'aria-pressed': String(!list.icon), onclick: () => close({ icon: null }) }, t('listSettings.iconDefault')),
         LIST_ICON_NAMES.map((name) =>
           h('button', { class: 'icon-choice press', type: 'button', title: name.replace(/^mdi:/, ''), 'aria-label': name.replace(/^mdi:/, ''), 'aria-pressed': String(list.icon === name), onclick: () => close({ icon: name }) }, iconElement(name, 'list-icon')),
@@ -402,7 +403,7 @@ export function renderSettingsPage(root, { state, router, route, rerender }) {
           h(
             'button',
             { class: 'set-row press', type: 'button', onclick: () => router.go(listSettingsPath(list.id)) },
-            h('span', { class: 'set-dot', 'aria-hidden': 'true' }, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon set-icon') : list.name.trim().charAt(0).toUpperCase()),
+            h('span', { class: 'set-dot', 'aria-hidden': 'true' }, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon set-icon') : h('span', { class: 'pick-dot' })),
             h('span', { class: 'set-text' }, h('span', { class: 'diag-name' }, list.name), hint ? h('span', { class: 'set-hint' }, hint) : null),
             h('span', { class: 'set-chevron', 'aria-hidden': 'true' }, icon('chevron', 24)),
           ),
@@ -508,20 +509,23 @@ export function renderListSettings(root, { state, repo, route, toast }) {
   shoppingInput.addEventListener('change', () => setShoppingList(list.id, shoppingInput.checked));
   const shoppingSwitch = h('label', { class: 'switch-row set-switch' }, h('span', { class: 'set-switch-text' }, h('span', {}, t('listSettings.shopping')), h('span', { class: 'set-hint' }, t('listSettings.shoppingHint'))), shoppingInput);
 
-  const sortSegments = h(
-    'span',
-    { class: 'segments', role: 'group', 'aria-label': t('listSettings.sortLabel', { list: list.name }) },
-    SORT_MODES.map(([key, label]) =>
-      h('button', {
-        class: 'segment',
-        type: 'button',
-        'aria-pressed': String(getListSort(list.id) === key),
-        onclick: (event) => {
-          setListSort(list.id, key);
-          for (const other of event.currentTarget.parentElement.children) other.setAttribute('aria-pressed', String(other === event.currentTarget));
-        },
-      }, label),
-    ),
+  // Sortierung: Zeile mit der aktuellen Wahl, Auswahl im Fenster von unten wie in der Liste
+  const sortName = h('span', {}, SORT_MODES.find(([key]) => key === getListSort(list.id))?.[1] ?? '');
+  const sortRow = h(
+    'button',
+    {
+      class: 'set-row icon-pick press',
+      type: 'button',
+      'aria-label': t('listSettings.sortLabel', { list: list.name }),
+      onclick: async () => {
+        const next = await pickChoice(SORT_MODES, getListSort(list.id), t('list.sortTitle'));
+        if (!next) return;
+        setListSort(list.id, next);
+        sortName.textContent = SORT_MODES.find(([key]) => key === next)[1];
+      },
+    },
+    h('span', { class: 'icon-current' }, sortName),
+    h('span', { class: 'set-chevron', 'aria-hidden': 'true' }, icon('chevron', 24)),
   );
 
   root.append(
@@ -535,7 +539,7 @@ export function renderListSettings(root, { state, repo, route, toast }) {
       }),
     ),
     listIconCard(list, { repo, toast }),
-    card(t('listSettings.sort'), sortSegments),
+    card(t('listSettings.sort'), sortRow),
     card(t('listSettings.view'), shoppingSwitch),
     card(
       t('listSettings.home'),
