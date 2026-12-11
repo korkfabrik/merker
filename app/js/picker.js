@@ -1,5 +1,5 @@
 // Auswahl einer Ziel-Liste als Bottom Sheet. Liefert die gewählte Liste oder null (Abbruch, Zurück-Geste, Escape).
-import { h } from './ui.js';
+import { h, keepKeyboard } from './ui.js';
 import { hueStyle } from './settings.js';
 import { t } from './i18n.js';
 import { shownIcon, iconElement } from './listicons.js';
@@ -88,14 +88,15 @@ export function openPicker(title, build) {
     const onPop = () => close(null, true);
     const onKey = (event) => event.key === 'Escape' && close(null, false);
 
-    const buttons = build(close);
-    const sheet = h(
-      'div',
-      { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
-      h('div', { class: 'sheet-handle' }),
-      h('h2', { class: 'pick-title' }, title),
-      h('div', { class: 'pick-list' }, buttons),
-    );
+    // build liefert die Einträge, oder { parts, action, style }: dann Kopf wie bei "Neue Aufgabe" mit dem Knopf oben rechts
+    const built = build(close);
+    const buttons = Array.isArray(built) ? built : built.parts;
+    const head = built.action
+      ? h('div', { class: 'sheet-band', style: built.style ?? null }, h('div', { class: 'sheet-handle' }), h('div', { class: 'sheet-head' }, h('h2', { class: 'sheet-band-name' }, title), built.action))
+      : [h('div', { class: 'sheet-handle' }), h('h2', { class: 'pick-title' }, title)];
+    const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, head, h('div', { class: 'pick-list' }, buttons));
+    // Knöpfe antippen, während man in einem Feld tippt: Tastatur bleibt offen
+    keepKeyboard(sheet);
     root = h('div', { class: 'sheet-root' }, h('div', { class: 'sheet-scrim', onclick: () => close(null, false) }), sheet);
     document.body.append(root);
     window.addEventListener('popstate', onPop);

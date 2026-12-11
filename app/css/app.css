@@ -2952,9 +2952,32 @@ mark.hit {
 }
 
 .menu-body > .actions,
-.menu-body > .app-name-field,
-.menu-body > .color-choices {
+.menu-body > .app-name-field {
   margin: 0 16px;
+}
+
+/* Farbauswahl bündig mit den anderen Inhalten der Karte (wie die Listenfarbe) */
+.menu-body > .color-choices {
+  margin: 0;
+}
+
+/* Hinweise unter Segmentleisten eingerückt wie der übrige Inhalt */
+.menu-body > .hue-note {
+  margin: 0 16px;
+}
+
+/* Rückfrage vor dem Abmelden: rot wie die Zeile in den Einstellungen */
+.pick-row.pick-danger {
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.pick-row.pick-danger .pick-name {
+  font-weight: 700;
+}
+
+.pick-row.pick-danger .pick-count {
+  color: inherit;
 }
 
 .app-name-field {

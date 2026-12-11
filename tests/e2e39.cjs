@@ -24,7 +24,7 @@ const userData = async () => (await (await fetch(`${BASE}/__mock/user-data`)).js
     await page.locator('.shop-tile', { hasText: name }).first().click({ button: 'right' });
     await page.locator('.shop-icon-row:not(.shop-section-row)').click();
     await page.locator(`.shop-icon-choice[data-icon="${emoji}"]`).click();
-    await page.locator('.shop-menu-actions .btn-primary').click();
+    await page.locator('.sheet-band .btn-primary').click();
     await page.waitForSelector('.sheet-root', { state: 'detached' });
   };
   const waitFor = async (pred, what) => {
@@ -61,7 +61,7 @@ const userData = async () => (await (await fetch(`${BASE}/__mock/user-data`)).js
   await b.locator('.shop-tile', { hasText: 'Milch' }).first().click({ button: 'right' });
   await b.locator('.shop-icon-row:not(.shop-section-row)').click();
   await b.locator('.shop-icon-auto').click();
-  await b.locator('.shop-menu-actions .btn-primary').click();
+  await b.locator('.sheet-band .btn-primary').click();
   await waitFor((d) => !('milch' in d) && d.brot === '🍞' && d['arzt anrufen'] === '📦', 'Milch entfernt');
   ok('Auto entfernt nur den einen Eintrag');
 

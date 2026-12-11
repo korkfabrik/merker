@@ -9,7 +9,7 @@ import { icon } from '../ui.js';
 import { SORT_MODES } from '../rules.js';
 import { ACCENTS, getAccent, setAccent, hexToHue, hueToHex } from '../accent.js';
 import { t, lang, LANGUAGES, getLanguageSetting, setLanguageSetting } from '../i18n.js';
-import { pickChoice, openPicker } from '../picker.js';
+import { openPicker } from '../picker.js';
 import { shownIcon, iconElement, LIST_ICON_NAMES } from '../listicons.js';
 import { getListMarker, setListMarker } from '../settings.js';
 import { errorText } from '../repository.js';
@@ -369,7 +369,10 @@ export function renderSettings(root, { state, repo, router }) {
         summary: t('settings.logoutHint'),
         danger: true,
         onclick: async () => {
-          const sure = await pickChoice([['logout', t('settings.logout')]], null, t('settings.logoutConfirm'));
+          // Rückfrage mit rotem Knopf wie die Zeile selbst
+          const sure = await openPicker(t('settings.logoutConfirm'), (close) => [
+            h('button', { class: 'pick-row pick-danger press', type: 'button', onclick: () => close('logout', false) }, h('span', { class: 'pick-name' }, t('settings.logout')), h('span', { class: 'pick-count' }, t('settings.logoutHint'))),
+          ]);
           if (sure !== 'logout') return;
           await repo.logout();
           location.reload();

@@ -281,15 +281,11 @@ async function openItemMenu(ctx, list, tileItem) {
         h('span', { class: 'shop-icon-hint' }, t('shop.iconHint')),
       ),
       grid,
-      h(
-        'div',
-        { class: 'shop-menu-actions' },
-        h('button', { class: 'btn press', type: 'button', onclick: () => close({ action: 'edit' }, false) }, t('shop.editAll')),
-        h('button', { class: 'btn btn-primary press', type: 'button', onclick: () => close({ action: 'save', note: note.value }, false) }, t('sheet.save')),
-      ),
+      h('div', { class: 'shop-menu-actions' }, h('button', { class: 'btn press', type: 'button', onclick: () => close({ action: 'edit' }, false) }, t('shop.editAll'))),
     );
     setTimeout(mark, 0);
-    return parts;
+    const save = h('button', { class: 'btn btn-primary btn-compact press', type: 'button', onclick: () => close({ action: 'save', note: note.value }, false) }, t('sheet.save'));
+    return { parts, action: save, style: hueStyle(list.id) };
   });
   if (!result) return;
   if (result.action === 'edit') {

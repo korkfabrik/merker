@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.7.1
+
+Dialoge einheitlicher: Das Menü beim langen Drücken im Einkauf hat oben einen Kopf in der Listenfarbe mit "Speichern" rechts, die Tastatur bleibt beim Antippen einer Menge offen. Die Rückfrage beim Abmelden zeigt einen roten Knopf. In "Darstellung" stehen Hinweise und Akzentfarben bündig mit dem übrigen Inhalt.
+
 ## Version 1.7.0
 
 In der Listenansicht steht oben vor dem Namen das Symbol der Liste in ihrer Farbe. Das gilt, wenn unter Darstellung "Symbol" gewählt ist und die Liste ein Symbol hat.
