@@ -23,7 +23,7 @@ const ok = (n) => console.log('OK  ', n);
   const summaries = await page.locator('.menu-summary').allInnerTexts();
   assert.match(summaries[0], /^2 Listen$/);
   assert.match(summaries[1], /Merker · Standard · Gerät/);
-  assert.match(summaries[2], /Wischen links: Verschieben/);
+  assert.match(summaries[2], /Rechts: Erledigen · Links: Verschieben/);
   assert.match(summaries[3], /Automatisch \(Deutsch\)/);
   const chev = await page.locator('.menu-chevron svg').first().boundingBox();
   assert.ok(chev.width >= 24 && chev.height >= 24, 'Pfeil gut sichtbar');
@@ -75,7 +75,7 @@ const ok = (n) => console.log('OK  ', n);
   // Bedienung, Sprache, App
   await page.locator('#btn-settings').click();
   await page.locator('.menu-row', { hasText: 'Bedienung' }).click();
-  assert.deepEqual(await page.locator('.seg-bar[aria-label="Wischen nach links"] .seg-btn').allInnerTexts(), ['Verschieben', 'Löschen', 'Datum']);
+  assert.deepEqual(await page.locator('.swipe-pick .swipe-value').allInnerTexts(), ['Erledigen', 'Später', 'Verschieben', 'Löschen']);
   assert.equal(await page.locator('label.set-switch', { hasText: 'Erledigte nach unten' }).count(), 1);
   await page.locator('#btn-back').click();
   await page.locator('.menu-row', { hasText: 'Sprache' }).click();

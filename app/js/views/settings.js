@@ -3,7 +3,7 @@ import { h } from '../ui.js';
 import { listSettingsPath } from '../router.js';
 import { FEATURE_LABELS } from '../rules.js';
 import { APP_VERSION } from '../version.js';
-import { getAppName, setAppName, DEFAULT_APP_NAME, getSubDoneLast, setSubDoneLast, getCompact, setCompact, getSwipeLeft, setSwipeLeft, SWIPE_LEFT, hueStyle, LIST_HUES, getListHue, setListHue, getListSort, setListSort, getHomeLayout, setHomeLayout, orderLists, isShoppingList, setShoppingList, getShopColumns, setShopColumns, getSwipeFarDelete, setSwipeFarDelete } from '../settings.js';
+import { getAppName, setAppName, DEFAULT_APP_NAME, getSubDoneLast, setSubDoneLast, getCompact, setCompact, getSwipe, setSwipe, SWIPE_ACTIONS, hueStyle, LIST_HUES, getListHue, setListHue, getListSort, setListSort, getHomeLayout, setHomeLayout, orderLists, isShoppingList, setShoppingList, getShopColumns, setShopColumns } from '../settings.js';
 import { attachReorder } from '../reorder.js';
 import { icon } from '../ui.js';
 import { SORT_MODES } from '../rules.js';
@@ -167,14 +167,6 @@ function subDoneSwitch() {
   return h('label', { class: 'switch-row set-switch' }, h('span', { class: 'set-switch-text' }, h('span', {}, t('settings.subDoneLast')), h('span', { class: 'set-hint' }, t('settings.subDoneLastHint'))), input);
 }
 
-// Schalter: ganz weit nach links wischen löscht
-function swipeFarSwitch() {
-  const input = h('input', { type: 'checkbox', role: 'switch', class: 'switch', 'aria-label': t('settings.swipeFar') });
-  input.checked = getSwipeFarDelete();
-  input.addEventListener('change', () => setSwipeFarDelete(input.checked));
-  return h('label', { class: 'switch-row set-switch' }, h('span', { class: 'set-switch-text' }, h('span', {}, t('settings.swipeFar')), h('span', { class: 'set-hint' }, t('settings.swipeFarHint'))), input);
-}
-
 // Schalter: kompakte Ansicht
 function compactSwitch() {
   const input = h('input', { type: 'checkbox', role: 'switch', class: 'switch', 'aria-label': t('settings.compact') });
@@ -200,22 +192,59 @@ function shopColumnButtons() {
   return h('div', { class: 'seg-bar', role: 'group', 'aria-label': t('settings.shopColumns') }, buttons);
 }
 
-// Wischen nach links: Verschieben, Löschen oder Datum
-function swipeLeftButtons() {
-  const current = getSwipeLeft();
-  const labels = { move: t('settings.swipe.move'), delete: t('settings.swipe.delete'), date: t('settings.swipe.date') };
-  const buttons = SWIPE_LEFT.map((value) =>
-    h('button', {
-      class: 'seg-btn press',
+// Wischgesten: Name und Erklärung je Aktion
+const swipeActionName = (action) =>
+  ({
+    done: t('swipe.done'),
+    date: t('swipe.date'),
+    later: t('swipe.later'),
+    tomorrow: t('swipe.tomorrow'),
+    move: t('swipe.move'),
+    prio: t('swipe.prio'),
+    delete: t('swipe.delete'),
+    none: t('swipe.none'),
+  })[action];
+const swipeActionHint = (action) =>
+  ({
+    date: t('swipe.dateHint'),
+    later: t('swipe.laterHint'),
+    tomorrow: t('swipe.tomorrowHint'),
+    move: t('swipe.moveHint'),
+    prio: t('swipe.prioHint'),
+  })[action] ?? '';
+
+// Zeile für eine Wischgeste (kurz oder weit). Antippen öffnet die Auswahl von unten.
+function swipeRow(slot, rerender) {
+  const far = slot.startsWith('far');
+  const title = { right: t('swipe.slot.right'), farRight: t('swipe.slot.farRight'), left: t('swipe.slot.left'), farLeft: t('swipe.slot.farLeft') }[slot];
+  const current = getSwipe()[slot];
+  return h(
+    'button',
+    {
+      class: 'set-row swipe-pick press',
       type: 'button',
-      'aria-pressed': String(value === current),
-      onclick: (event) => {
-        setSwipeLeft(value);
-        for (const other of buttons) other.setAttribute('aria-pressed', String(other === event.currentTarget));
+      'aria-label': `${title}: ${swipeActionName(current)}`,
+      onclick: async () => {
+        const now = getSwipe()[slot];
+        const picked = await openPicker(title, (close) =>
+          SWIPE_ACTIONS.map((action) =>
+            h(
+              'button',
+              { class: 'pick-row press', type: 'button', 'aria-pressed': String(action === now), onclick: () => close(action, false) },
+              h('span', { class: 'pick-text' }, h('span', { class: 'pick-name' }, swipeActionName(action)), swipeActionHint(action) ? h('span', { class: 'pick-hint' }, swipeActionHint(action)) : null),
+              h('span', { class: 'pick-count pick-check' }, action === now ? '✓' : ''),
+            ),
+          ),
+        );
+        if (!picked || picked === now) return;
+        setSwipe(slot, picked);
+        rerender();
       },
-    }, labels[value]),
+    },
+    h('span', { class: 'set-text' }, h('span', { class: 'diag-name' }, far ? t('swipe.far') : t('swipe.short')), h('span', { class: 'set-hint' }, far ? t('swipe.farHint') : t('swipe.shortHint'))),
+    h('span', { class: 'swipe-value' }, swipeActionName(current)),
+    h('span', { class: 'set-chevron', 'aria-hidden': 'true' }, icon('chevron', 24)),
   );
-  return h('div', { class: 'seg-bar', role: 'group', 'aria-label': t('settings.swipeLeft') }, buttons);
 }
 
 // Erscheinungsbild: drei Knöpfe nebeneinander (Gerät, Hell, Dunkel)
@@ -321,7 +350,7 @@ export function renderSettings(root, { state, repo, router }) {
   const accent = getAccent();
   const accentName = ACCENTS.find((entry) => entry.hue === accent)?.label ?? t('color.custom');
   const themeName = { auto: t('settings.theme.auto'), light: t('settings.theme.light'), dark: t('settings.theme.dark') }[getTheme()];
-  const swipeName = { move: t('settings.swipe.move'), delete: t('settings.swipe.delete'), date: t('settings.swipe.date') }[getSwipeLeft()];
+  const gestures = getSwipe();
   const go = (page) => () => router.go(`/einstellungen/${page}`);
 
   root.append(
@@ -356,7 +385,7 @@ export function renderSettings(root, { state, repo, router }) {
         summary: [getAppName(), accentName, themeName, getCompact() ? t('settings.compactShort') : null].filter(Boolean).join(' · '),
         onclick: go('darstellung'),
       }),
-      menuRow({ iconName: 'touch', title: t('settings.controls'), summary: t('settings.swipeSummary', { action: swipeName }), onclick: go('bedienung') }),
+      menuRow({ iconName: 'touch', title: t('settings.controls'), summary: t('settings.swipeSummary', { right: swipeActionName(gestures.right), left: swipeActionName(gestures.left) }), onclick: go('bedienung') }),
       menuRow({ iconName: 'language', title: t('settings.language'), summary: languageSummary(), onclick: go('sprache') }),
     ),
     h(
@@ -439,7 +468,12 @@ export function renderSettingsPage(root, { state, router, route, rerender }) {
     return;
   }
   if (route.page === 'bedienung') {
-    root.append(section(t('settings.swipeLeft'), swipeLeftButtons(), swipeFarSwitch()), section(t('settings.subtasks'), subDoneSwitch()));
+    root.append(
+      section(t('settings.swipeRight'), swipeRow('right', rerender), swipeRow('farRight', rerender)),
+      section(t('settings.swipeLeft'), swipeRow('left', rerender), swipeRow('farLeft', rerender)),
+      h('p', { class: 'hue-note page-note' }, t('settings.swipeHint')),
+      section(t('settings.subtasks'), subDoneSwitch()),
+    );
     return;
   }
   if (route.page === 'sprache') {

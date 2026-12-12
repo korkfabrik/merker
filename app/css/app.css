@@ -410,32 +410,6 @@ body {
   mask: var(--glyph) center / contain no-repeat;
 }
 
-/* Rechts wischen: erledigen (Häkchen links) */
-.swipe::before {
-  left: 22px;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E");
-}
-
-/* Links wischen: löschen (Papierkorb rechts) */
-.swipe::after {
-  right: 22px;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-8 11v-3H8v-2h4V9l4 4-4 4z'/%3E%3C/svg%3E");
-}
-
-.swipe.swipe-right {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.swipe.swipe-left {
-  background: var(--error-container);
-  color: var(--on-error-container);
-}
-
-.swipe.swipe-right::before,
-.swipe.swipe-left::after {
-  opacity: 1;
-}
 
 .swipe.tappable {
   cursor: pointer;
@@ -898,11 +872,6 @@ body {
   font-weight: 600;
 }
 
-/* Verschieben: Auswahl der Ziel-Liste, Wischfarbe */
-.swipe.swipe-left {
-  background: var(--move-container);
-  color: var(--on-move-container);
-}
 
 .pick-title {
   margin: 8px 0 12px;
@@ -1753,14 +1722,14 @@ body:has(#fab:not([hidden])) #content {
   width: auto;
 }
 
-.sub-swipe.swipe-left {
-  background: var(--error-container);
-  color: var(--on-error-container);
+.sub-swipe {
+  --sw-l-bg: var(--error-container);
+  --sw-l-fg: var(--on-error-container);
+  --sw-l-glyph: var(--g-trash);
 }
 
-.sub-swipe::after {
+.swipe.sub-swipe::after {
   right: 16px;
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z'/%3E%3C/svg%3E");
 }
 .filter-row {
   display: flex;
@@ -2700,24 +2669,6 @@ body:has(.sheet-root.open) #snackbar.snackbar {
   transform: scale(1.35);
 }
 
-/* Wischen nach links je nach Einstellung: löschen oder neues Datum */
-.swipe.left-delete.swipe-left {
-  background: var(--error-container);
-  color: var(--on-error-container);
-}
-
-.swipe.left-delete::after {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z'/%3E%3C/svg%3E");
-}
-
-.swipe.left-date.swipe-left {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.swipe.left-date::after {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM7 12h5v5H7z'/%3E%3C/svg%3E");
-}
 
 /* Datum an der Aufgabe antippbar */
 .chip-due-btn {
@@ -3637,26 +3588,6 @@ mark.hit {
   color: hsl(var(--lh, 215) 80% 85%);
 }
 
-/* Ganz weit nach links: löschen (rot mit Papierkorb, egal welche Aktion sonst links liegt) */
-.swipe.swipe-far.swipe-left {
-  background: var(--error);
-  color: var(--bg);
-}
-
-.swipe.swipe-far.swipe-left::after {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z'/%3E%3C/svg%3E");
-  opacity: 1;
-}
-
-/* Ganz weit nach rechts: neues Datum (Kalender statt Häkchen, eigene Farbe) */
-.swipe.swipe-far.swipe-right {
-  background: var(--move-container);
-  color: var(--on-move-container);
-}
-
-.swipe.swipe-far.swipe-right::before {
-  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM7 12h5v5H7z'/%3E%3C/svg%3E");
-}
 
 /* Schnellwahl: gewähltes Datum in der Akzentfarbe, sonst der nächstliegende Knopf gestrichelt */
 .quick-chip.is-current {
@@ -3694,4 +3625,104 @@ mark.hit {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* Wischgesten: Farbe und Symbol hinter der Zeile kommen je Aktion aus Variablen, die list.js an der Zeile setzt
+   (--sw-r-*, --sw-rf-*, --sw-l-*, --sw-lf-*: rechts kurz, rechts weit, links kurz, links weit) */
+:root {
+  --g-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E");
+  --g-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14zM7 12h5v5H7z'/%3E%3C/svg%3E");
+  --g-tomorrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7v-2H5V10h14v3h2V6a2 2 0 0 0-2-2zm-1 11v3h-4v2h4v3l4-4z'/%3E%3C/svg%3E");
+  --g-folder: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-8 11v-3H8v-2h4V9l4 4-4 4z'/%3E%3C/svg%3E");
+  --g-prio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 3h4v12h-4zm0 14h4v4h-4z'/%3E%3C/svg%3E");
+  --g-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z'/%3E%3C/svg%3E");
+}
+
+.swipe::before {
+  left: 22px;
+  --glyph: var(--sw-r-glyph);
+}
+
+.swipe::after {
+  right: 22px;
+  --glyph: var(--sw-l-glyph);
+}
+
+.swipe.swipe-right {
+  background: var(--sw-r-bg);
+  color: var(--sw-r-fg);
+}
+
+.swipe.swipe-left {
+  background: var(--sw-l-bg);
+  color: var(--sw-l-fg);
+}
+
+.swipe.swipe-far.swipe-right {
+  background: var(--sw-rf-bg);
+  color: var(--sw-rf-fg);
+}
+
+.swipe.swipe-far.swipe-left {
+  background: var(--sw-lf-bg);
+  color: var(--sw-lf-fg);
+}
+
+.swipe.swipe-far.swipe-right::before {
+  --glyph: var(--sw-rf-glyph);
+}
+
+.swipe.swipe-far.swipe-left::after {
+  --glyph: var(--sw-lf-glyph);
+}
+
+.swipe.swipe-right::before,
+.swipe.swipe-left::after {
+  opacity: 1;
+}
+
+/* Bedienung: eine Zeile je Wischgeste, gewählte Aktion rechts vor dem Pfeil */
+.menu-body > .swipe-pick {
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  padding: 6px 0;
+}
+
+.menu-body.menu-group:has(> .swipe-pick) {
+  gap: 0;
+  padding: 4px 0;
+}
+
+.swipe-pick + .swipe-pick {
+  border-top: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
+}
+
+.swipe-pick .set-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.swipe-value {
+  flex: none;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Auswahl mit Erklärung unter dem Namen */
+.pick-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.pick-hint {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
+
+.page-note {
+  margin: -6px 32px 6px;
 }

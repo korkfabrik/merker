@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.8.0
+
+Alle vier Wischgesten sind einstellbar: nach rechts und nach links, jeweils kurz und weit. Zur Wahl stehen Erledigen, Datum wählen, Später, Auf morgen, Verschieben, Wichtig an oder aus, Löschen und Nichts. Die bisherige Einstellung wird übernommen, Farbe und Symbol hinter der Zeile passen zur gewählten Aktion.
+
 ## Version 1.7.2
 
 Die Einstellungen einer Liste sind aufgebaut wie Darstellung und Bedienung, mit Überschriften über den Karten. Die Sortierung ist eine Zeile, die wie in der Liste ein Fenster von unten öffnet. Auf der Seite Listen steht der farbige Punkt oder das Symbol statt eines Buchstabens, und in der Symbolauswahl ist das gewählte Symbol in der Listenfarbe markiert.

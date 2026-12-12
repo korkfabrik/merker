@@ -4,16 +4,31 @@ import { sortByMode, sortItems, SORT_MODES, isCompleted, isOverdue, isPrio, form
 import { itemPath } from '../router.js';
 import { isTemporaryUid } from '../repository.js';
 import { attachSwipe } from '../swipe.js';
-import { completeWithUndo, moveWithUndo, canMove, clearCompletedWithUndo, snoozeWithUndo, deleteWithUndo, rescheduleWithUndo } from '../actions.js';
+import { completeWithUndo, moveWithUndo, canMove, clearCompletedWithUndo, snoozeWithUndo, deleteWithUndo, rescheduleWithUndo, tomorrowWithUndo, prioWithUndo } from '../actions.js';
 import { attachReorder } from '../reorder.js';
 import { errorText } from '../repository.js';
-import { hueStyle, getListSort, setListSort, getSwipeLeft, getSwipeFarDelete } from '../settings.js';
+import { hueStyle, getListSort, setListSort, getSwipe } from '../settings.js';
 import { pickChoice } from '../picker.js';
 import { shownIcon, iconElement } from '../listicons.js';
 import { t } from '../i18n.js';
 
 // opts.showList: Listenfarbe als Streifen links, Listenname (mit Symbol) rechts in der zweiten Zeile (Startseite, Woche, Suche). opts.hideDescription: Beschreibung weglassen. opts.hideDue: Datum nur bei Überfälligem zeigen (Wochenansicht, der Tag steht schon darüber). opts.sorting: Griff statt Wischen und Antippen.
 // Langes Drücken (Finger, 550 ms ohne Bewegung) oder Rechtsklick. Danach kein Klick, der den Dialog öffnen würde.
+// Farbe und Symbol hinter der Zeile je Aktion (als CSS-Variablen, die Regeln stehen in app.css bei "Wischgesten")
+const SWIPE_LOOK = {
+  done: ['primary-container', 'on-primary-container', 'check'],
+  date: ['move-container', 'on-move-container', 'calendar'],
+  later: ['move-container', 'on-move-container', 'calendar'],
+  tomorrow: ['move-container', 'on-move-container', 'tomorrow'],
+  move: ['move-container', 'on-move-container', 'folder'],
+  prio: ['error-container', 'on-error-container', 'prio'],
+  delete: ['error-container', 'on-error-container', 'trash'],
+};
+function swipeLook(prefix, action, far) {
+  const [bg, fg, glyph] = far && action === 'delete' ? ['error', 'bg', 'trash'] : SWIPE_LOOK[action];
+  return `--sw-${prefix}-bg:var(--${bg});--sw-${prefix}-fg:var(--${fg});--sw-${prefix}-glyph:var(--g-${glyph})`;
+}
+
 export function attachLongPress(row, onLongPress) {
   let timer = null;
   let start = null;
@@ -170,31 +185,32 @@ export function itemRow(item, list, ctx, now, opts = {}) {
   if (list.features.update && !pending) {
     row.classList.add('tappable');
     row.addEventListener('click', () => router.go(itemPath(list.id, item.uid)));
-    // Wischen nach links nach Einstellung: in andere Liste, löschen oder neues Datum
-    const leftMode = getSwipeLeft();
-    let onLeft;
-    if (leftMode === 'delete' && list.features.remove) onLeft = () => deleteWithUndo(ctx, list, item);
-    else if (leftMode === 'date' && list.features.dueDate && !done)
-      onLeft = async () => {
-        if (!(await snoozeWithUndo(ctx, list, item))) throw new Error('unchanged'); // Zeile federt zurück
-      };
-    else if (leftMode === 'move' && canMove(ctx.state, list)) onLeft = () => moveWithUndo(ctx, list, item);
-    if (onLeft && leftMode !== 'move') row.classList.add(`left-${leftMode}`);
-    // Ganz weit nach links: löschen (nach Einstellung, nur wenn links nicht ohnehin löscht)
-    const onFarLeft = leftMode !== 'delete' && list.features.remove && getSwipeFarDelete() ? () => deleteWithUndo(ctx, list, item) : undefined;
-    // Ganz weit nach rechts: neues Datum über die Schnellwahl (nur offene Aufgaben in Listen mit Datum)
-    const onFarRight =
-      list.features.dueDate && !done
-        ? async () => {
-            if (!(await rescheduleWithUndo(ctx, list, item))) throw new Error('unchanged'); // Zeile federt zurück
-          }
-        : undefined;
-    attachSwipe(row, content, {
-      onRight: () => completeWithUndo(ctx, list, item, !done),
-      onLeft,
-      onFarLeft,
-      onFarRight,
-    });
+    // Wischgesten nach Einstellung (Bedienung): je Richtung kurz und weit. Kann die Liste die Aktion nicht, bleibt die Geste aus.
+    const unchanged = (run) => async () => {
+      if (!(await run())) throw new Error('unchanged'); // Abbruch: Zeile federt zurück
+    };
+    const withDate = list.features.dueDate && !done;
+    const handlerFor = (action) =>
+      ({
+        done: () => completeWithUndo(ctx, list, item, !done),
+        date: withDate ? unchanged(() => snoozeWithUndo(ctx, list, item)) : undefined,
+        later: withDate ? unchanged(() => rescheduleWithUndo(ctx, list, item)) : undefined,
+        tomorrow: withDate ? unchanged(() => tomorrowWithUndo(ctx, list, item)) : undefined,
+        move: canMove(ctx.state, list) ? () => moveWithUndo(ctx, list, item) : undefined,
+        prio: () => prioWithUndo(ctx, list, item),
+        delete: list.features.remove ? () => deleteWithUndo(ctx, list, item) : undefined,
+      })[action];
+    const gestures = getSwipe();
+    const handlers = {};
+    const looks = [];
+    for (const [slot, key, prefix] of [['right', 'onRight', 'r'], ['farRight', 'onFarRight', 'rf'], ['left', 'onLeft', 'l'], ['farLeft', 'onFarLeft', 'lf']]) {
+      const handler = handlerFor(gestures[slot]);
+      if (!handler) continue;
+      handlers[key] = handler;
+      looks.push(swipeLook(prefix, gestures[slot], slot.startsWith('far')));
+    }
+    row.setAttribute('style', looks.join(';'));
+    attachSwipe(row, content, handlers);
     // Lange drücken (Handy) oder Rechtsklick (PC): neues Datum ohne den Dialog
     if (list.features.dueDate && !done) attachLongPress(row, () => snoozeWithUndo(ctx, list, item).catch(() => {}));
   }

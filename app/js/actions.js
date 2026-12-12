@@ -1,6 +1,6 @@
 // Gemeinsame Aktionen mit Meldung und "Rückgängig". Genutzt von der Wischgeste und vom Bearbeiten-Dialog.
 // Die zurückgegebenen Versprechen schlagen bei einem Fehler fehl, die Fehlermeldung wird hier schon gezeigt.
-import { parseDue, dueValue, withTimeOf, getRecurrence, nextDue, resetForRepeat, formatDue, formatDay, stripPrio, moveLosses } from './rules.js';
+import { parseDue, dueValue, withTimeOf, getRecurrence, nextDue, resetForRepeat, formatDue, formatDay, stripPrio, isPrio, withPrio, moveLosses } from './rules.js';
 import { pickList, pickChoice, openPicker } from './picker.js';
 import { quickDay, quickOptions, markQuick } from './quickdates.js';
 import { h, icon } from './ui.js';
@@ -279,6 +279,26 @@ export async function rescheduleWithUndo({ repo, toast }, list, item) {
   if (!choice) return false;
   const next = choice.pick ? await askDate(before) : choice.value || null;
   return setDueWithUndo({ repo, toast }, list, item, next, before);
+}
+
+// Wischgeste "Auf morgen": Datum direkt auf morgen, mit Rückgängig. Liefert true, wenn sich das Datum geändert hat.
+export function tomorrowWithUndo({ repo, toast }, list, item) {
+  return setDueWithUndo({ repo, toast }, list, item, quickDay('morgen'), parseDue(item.due)?.date ?? null);
+}
+
+// Wischgeste "Wichtig an oder aus": ❗ vor dem Titel setzen oder entfernen, mit Rückgängig
+export function prioWithUndo({ repo, toast }, list, item) {
+  const on = !isPrio(item.summary);
+  const summary = on ? withPrio(item.summary) : stripPrio(item.summary) || item.summary;
+  const result = repo.updateItem(list.id, item.uid, { summary }).catch(reporter(toast, true));
+  vibrate(12);
+  const name = stripPrio(item.summary) || item.summary;
+  toast.show(on ? t('toast.prioOn', { name }) : t('toast.prioOff', { name }), {
+    oneLine: true,
+    actionLabel: t('common.undo'),
+    onAction: () => repo.updateItem(list.id, item.uid, { summary: item.summary }).catch(reporter(toast, false)),
+  });
+  return result;
 }
 
 // Neues Datum speichern (Uhrzeit bleibt), mit Meldung und Rückgängig. undefined = abgebrochen.

@@ -119,7 +119,7 @@ const plus = (days) => { const d = new Date(); d.setDate(d.getDate() + days); re
   await page.evaluate(() => localStorage.setItem('merker.swipeLeft', JSON.stringify('delete')));
   await page.reload();
   await page.waitForSelector('li.swipe');
-  assert.ok(await page.locator('li.swipe.left-delete').count() > 0);
+  assert.ok(await page.locator('li.swipe').first().evaluate((e) => e.style.getPropertyValue('--sw-l-glyph').includes('trash')), 'Papierkorb beim Wischen nach links');
   n = (await calls()).length;
   await swipe(page.locator('li.swipe', { hasText: 'Brot' }), -0.7);
   c = (await waitCall(n, 'remove_item'))[0];

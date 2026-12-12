@@ -121,19 +121,23 @@ const SUB_DONE_LAST_KEY = 'merker.subDoneLast';
 export const getSubDoneLast = () => read(SUB_DONE_LAST_KEY, false) === true;
 export const setSubDoneLast = (value) => write(SUB_DONE_LAST_KEY, Boolean(value));
 
-// Wischen nach links: 'move' (in andere Liste), 'delete' (löschen) oder 'date' (neues Datum)
+// Wischgesten: je Richtung kurz und weit eine Aktion. Früher nur links einstellbar (merker.swipeLeft, merker.swipeFarDelete),
+// diese alten Werte gelten weiter, bis man die Gesten neu einstellt.
+const SWIPE_KEY = 'merker.swipe';
 const SWIPE_LEFT_KEY = 'merker.swipeLeft';
-export const SWIPE_LEFT = ['move', 'delete', 'date'];
-export function getSwipeLeft() {
-  const value = read(SWIPE_LEFT_KEY, 'move');
-  return SWIPE_LEFT.includes(value) ? value : 'move';
-}
-export const setSwipeLeft = (value) => write(SWIPE_LEFT_KEY, value);
-
-// Ganz weit nach links wischen löscht (zusätzlich zur eingestellten Aktion nach links)
 const SWIPE_FAR_KEY = 'merker.swipeFarDelete';
-export const getSwipeFarDelete = () => read(SWIPE_FAR_KEY, true) !== false;
-export const setSwipeFarDelete = (value) => write(SWIPE_FAR_KEY, Boolean(value));
+export const SWIPE_ACTIONS = ['done', 'date', 'later', 'tomorrow', 'move', 'prio', 'delete', 'none'];
+export const SWIPE_SLOTS = ['right', 'farRight', 'left', 'farLeft'];
+export function getSwipe() {
+  const oldLeft = read(SWIPE_LEFT_KEY, 'move');
+  const left = ['move', 'delete', 'date'].includes(oldLeft) ? oldLeft : 'move';
+  const farLeft = left === 'delete' || read(SWIPE_FAR_KEY, true) === false ? 'none' : 'delete';
+  const result = { right: 'done', farRight: 'later', left, farLeft };
+  const saved = read(SWIPE_KEY, null);
+  if (saved && typeof saved === 'object') for (const slot of SWIPE_SLOTS) if (SWIPE_ACTIONS.includes(saved[slot])) result[slot] = saved[slot];
+  return result;
+}
+export const setSwipe = (slot, action) => write(SWIPE_KEY, { ...getSwipe(), [slot]: action });
 
 // Kompakte Ansicht (engere Zeilen). boot.js setzt data-density schon beim Start.
 const COMPACT_KEY = 'merker.compact';

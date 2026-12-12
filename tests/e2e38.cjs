@@ -77,9 +77,11 @@ const ok = (n) => console.log('OK  ', n);
 
   // Einstellung aus: weit wischen verschiebt nur
   await page.goto(`${APP}#/einstellungen/bedienung`);
-  const sw = page.locator('.set-switch', { hasText: 'Weit nach links löscht' }).locator('input');
-  assert.equal(await sw.isChecked(), true);
-  await sw.uncheck();
+  const farLeft = page.locator('.swipe-pick', { hasText: 'Über die Hälfte' }).nth(1);
+  assert.equal(await farLeft.locator('.swipe-value').innerText(), 'Löschen');
+  await farLeft.click();
+  await page.locator('.pick-row', { hasText: 'Nichts' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.swipe-pick .swipe-value')[3]?.textContent === 'Nichts');
   await page.goto(`${APP}#/liste/todo.einkaufsliste`);
   await page.waitForSelector('li.swipe');
   n = (await calls()).length;
@@ -89,7 +91,7 @@ const ok = (n) => console.log('OK  ', n);
   await page.waitForSelector('.pick-row');
   await page.keyboard.press('Escape');
   assert.equal((await calls()).slice(n).filter((c) => c.service === 'remove_item').length, 0);
-  ok('Einstellung aus: weites Wischen löscht nicht');
+  ok('Weit links auf Nichts: weites Wischen löscht nicht');
 
   assert.deepEqual(errors, []);
   await browser.close();

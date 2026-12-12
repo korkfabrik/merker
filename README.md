@@ -20,7 +20,7 @@ Merker is a small web app (PWA) that runs directly on your Home Assistant server
 ## Features
 
 - **Due across all lists:** overdue, today and this week on the home screen, with filters for important, overdue and this week. Week view by calendar week.
-- **Swipe:** right to complete, a long swipe right picks a new due date (1 to 3 weeks, months or years, or the calendar). Left to move to another list, delete or change the date (your choice), with undo.
+- **Swipe:** four gestures (short and far, right and left), each with an action of your choice: complete, pick a date, later (1 to 3 weeks, months or years), to tomorrow, move to another list, important, delete or nothing. By default right completes, far right picks a later date, left moves and far left deletes. Everything with undo.
 - **Subtasks, repeat, priority:** stored as plain text in the task description, so they stay readable in Home Assistant (`- [ ]` checklist, `🔁 weekly`, `❗` before the title).
 - **Shopping view:** mark a list as a shopping list and get large tiles with pictures, sorted by aisle. Recently bought items are one tap away. Your own pictures and aisles sync across devices of the same Home Assistant user.
 - **Offline:** shows the last known state without a connection and queues your changes until Home Assistant is back.
@@ -93,7 +93,7 @@ npm run screenshots           # screenshots for this README
 - `scripts/`: set the version, build a zip, screenshots
 - `ha/`: update script for Home Assistant
 - `CHANGELOG.md`: all versions (German)
-- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 51 browser tests with more than 200 checks against a mock Home Assistant server.
+- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 52 browser tests with more than 200 checks against a mock Home Assistant server.
 
 ## License
 
