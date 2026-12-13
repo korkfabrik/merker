@@ -5,13 +5,13 @@ import { stripPrio, isPrio, withPrio, parseDue, withTimeOf, isCompleted, parseCh
 import { attachReorder } from './reorder.js';
 import { recurrenceButton } from './recurfield.js';
 import { attachSwipe } from './swipe.js';
-import { quickDates } from './quickdates.js';
+import { quickDates, dateStampButton } from './quickdates.js';
 import { itemAsText, shareOrCopy } from './share.js';
 import { findLinks, LINK_ICONS } from './links.js';
 import { errorText } from './repository.js';
 import { hueStyle, getSubDoneLast } from './settings.js';
 import { completeWithUndo, deleteWithUndo, moveWithUndo, canMove, duplicateWithUndo } from './actions.js';
-import { t, locale } from './i18n.js';
+import { t } from './i18n.js';
 
 export class ItemSheet {
   #root = null;
@@ -113,30 +113,7 @@ export class ItemSheet {
     // Ganze Beschreibung aus Textfeld und Unteraufgaben. Unverändertes Textfeld: body bleibt wie er ist (keine unnötige Änderung).
     const currentDescription = () => (description.value === splitChecklist(body).text ? body : joinChecklist(description.value, splitChecklist(body).checklist));
     if (description) description.id = 'sheet-description';
-    // Kleiner Knopf: heutiges Datum (TT.MM.JJJJ) als Anfang der ersten Zeile der Beschreibung.
-    // Nach dem Datum ein Leerzeichen, dort steht der Cursor zum Weiterschreiben. Vorhandener Text folgt in der nächsten Zeile. Gespeichert wird erst mit Speichern.
-    const dateStamp = description
-      ? h(
-          'button',
-          {
-            class: 'label-btn press',
-            type: 'button',
-            title: t('sheet.insertDate'),
-            'aria-label': t('sheet.insertDate'),
-            onclick: () => {
-              const stamp = new Date().toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
-              const rest = description.value.replace(/^\n+/, '');
-              description.value = `${stamp} ${rest ? `\n${rest}` : ''}`;
-              description.dispatchEvent(new Event('input', { bubbles: true }));
-              description.focus({ preventScroll: true });
-              description.setSelectionRange(stamp.length + 1, stamp.length + 1);
-              description.scrollTop = 0;
-            },
-          },
-          icon('calendar', 16),
-          t('sheet.insertDateShort'),
-        )
-      : null;
+    const dateStamp = description ? dateStampButton(description) : null;
     const due = features.dueDate ? h('input', { class: 'field-input', name: 'due', type: 'date', value: originalDue }) : null;
 
     // Unteraufgaben: Kästchen aus den Zeilen "- [ ] ..." der Beschreibung. Antippen speichert sofort.

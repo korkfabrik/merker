@@ -1,7 +1,7 @@
 // Schnellwahl für Fälligkeiten in einer Zeile zum Wischen: Keine, Heute, Morgen, in 1 bis 3 Wochen, Monaten und Jahren.
 // Setzt das Datumsfeld und meldet die Änderung. quickDay liefert außerdem die Tage für das Datumsfenster (Wischen, langes Drücken).
-import { h, keepTyping } from './ui.js';
-import { t } from './i18n.js';
+import { h, icon, keepTyping } from './ui.js';
+import { t, locale } from './i18n.js';
 import { formatDay } from './rules.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -103,4 +103,29 @@ export function quickDates(input) {
   // Erst markieren, wenn die Zeile im Dialog steht (für das seitliche Scrollen zum markierten Knopf)
   requestAnimationFrame(mark);
   return group;
+}
+
+// Kleiner Knopf an der Beschreibung (Neue Aufgabe und Bearbeiten): heutiges Datum (TT.MM.JJJJ) als Anfang der ersten Zeile.
+// Nach dem Datum ein Leerzeichen, dort steht der Cursor zum Weiterschreiben. Vorhandener Text folgt in der nächsten Zeile.
+export function dateStampButton(description) {
+  return h(
+    'button',
+    {
+      class: 'label-btn press',
+      type: 'button',
+      title: t('sheet.insertDate'),
+      'aria-label': t('sheet.insertDate'),
+      onclick: () => {
+        const stamp = new Date().toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const rest = description.value.replace(/^\n+/, '');
+        description.value = `${stamp} ${rest ? `\n${rest}` : ''}`;
+        description.dispatchEvent(new Event('input', { bubbles: true }));
+        description.focus({ preventScroll: true });
+        description.setSelectionRange(stamp.length + 1, stamp.length + 1);
+        description.scrollTop = 0;
+      },
+    },
+    icon('calendar', 16),
+    t('sheet.insertDateShort'),
+  );
 }

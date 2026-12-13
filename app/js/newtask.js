@@ -7,7 +7,7 @@ import { splitLines, CONFIRM_FROM } from './multiline.js';
 import { errorText } from './repository.js';
 import { hueStyle, getLastTarget, setLastTarget } from './settings.js';
 import { pickList } from './picker.js';
-import { quickDates } from './quickdates.js';
+import { quickDates, dateStampButton } from './quickdates.js';
 import { t } from './i18n.js';
 
 export function openNewTask({ state, store, repo, toast, initial = {}, listId = null }) {
@@ -77,7 +77,7 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
       addSub();
     }
   });
-  const descriptionField = h('div', { class: 'field' }, h('div', { class: 'label-row' }, h('label', { class: 'field-label', for: 'new-description' }, t('item.description')), subButton), description);
+  const descriptionField = h('div', { class: 'field' }, h('div', { class: 'label-row' }, h('label', { class: 'field-label', for: 'new-description' }, t('item.description')), h('span', { class: 'label-btns' }, subButton, dateStampButton(description))), description);
   description.id = 'new-description';
   const save = h('button', { class: 'btn btn-primary btn-compact press', type: 'submit', disabled: true }, t('newTask.add'));
   // Beschreibung mit Wiederholen-Zeile (falls gewählt)

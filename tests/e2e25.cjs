@@ -105,6 +105,19 @@ const ok = (n) => console.log('OK  ', n);
   await page.waitForTimeout(200);
   assert.equal(await page.locator('.sheet .suggest-row').isHidden(), true);
   ok('Ohne Treffer keine Vorschläge');
+
+  // Neue Aufgabe: Datum-Knopf an der Beschreibung wie beim Bearbeiten
+  const stampNew = page.locator('.sheet .label-btn[aria-label="Heutiges Datum oben einfügen"]');
+  assert.equal(await stampNew.count(), 1, 'Datum-Knopf fehlt bei neuer Aufgabe');
+  await stampNew.click();
+  const taNew = page.locator('.sheet textarea[name=description]');
+  assert.equal(await taNew.inputValue(), `${today} `);
+  await page.keyboard.type('gesehen');
+  const nNew = (await calls()).length;
+  await page.locator('.sheet button[type=submit]').click();
+  for (let i = 0; i < 50 && !(await calls()).slice(nNew).some((x) => x.service === 'add_item'); i++) await page.waitForTimeout(100);
+  assert.equal((await calls()).slice(nNew).find((x) => x.service === 'add_item').data.description, `${today} gesehen`);
+  ok('Neue Aufgabe: Datum-Knopf an der Beschreibung');
   assert.deepEqual(errors, []);
   await browser.close();
 })().catch((e) => { console.log('FEHLER:', e); process.exit(1); });

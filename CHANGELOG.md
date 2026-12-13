@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.9.1
+
+Der Knopf "Datum" an der Beschreibung, der das heutige Datum oben einfügt, fehlte bei "Neue Aufgabe" und war nur beim Bearbeiten da. Jetzt gibt es ihn in beiden Dialogen.
+
 ## Version 1.9.0
 
 Suche in einer Liste: In der Listenansicht öffnet die Lupe oben oder Ziehen nach unten ganz oben die Suche nur in dieser Liste. Zurück führt wieder in die Liste. Auf der Startseite sucht beides weiter in allen Listen, die Einkaufsansicht behält ihr eigenes Feld.
