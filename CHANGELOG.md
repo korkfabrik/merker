@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.9.0
+
+Suche in einer Liste: In der Listenansicht öffnet die Lupe oben oder Ziehen nach unten ganz oben die Suche nur in dieser Liste. Zurück führt wieder in die Liste. Auf der Startseite sucht beides weiter in allen Listen, die Einkaufsansicht behält ihr eigenes Feld.
+
 ## Version 1.8.0
 
 Alle vier Wischgesten sind einstellbar: nach rechts und nach links, jeweils kurz und weit. Zur Wahl stehen Erledigen, Datum wählen, Später, Auf morgen, Verschieben, Wichtig an oder aus, Löschen und Nichts. Die bisherige Einstellung wird übernommen, Farbe und Symbol hinter der Zeile passen zur gewählten Aktion.

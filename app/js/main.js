@@ -2,7 +2,7 @@
 import { HAClient } from './ha-client.js';
 import { Store } from './store.js';
 import { Repository } from './repository.js';
-import { Router, parentPath, listPath } from './router.js';
+import { Router, parentPath, listPath, searchPath } from './router.js';
 import { touchRecentList } from './settings.js';
 import { ItemSheet } from './sheet.js';
 import { createToast } from './toast.js';
@@ -99,6 +99,7 @@ function titleFor(route, state) {
   if (route.name === 'settings') return t('title.settings');
   if (route.name === 'settingsPage') return settingsPageTitle(route.page);
   if (route.name === 'listSettings') return (state.allLists ?? state.lists).find((list) => list.id === route.id)?.name ?? t('title.list');
+  if (route.name === 'search' && route.id) return state.lists.find((list) => list.id === route.id)?.name ?? t('title.search');
   if (route.name === 'search') return t('title.search');
   if (route.name === 'week') return weekTitle();
   return getAppName();
@@ -148,7 +149,7 @@ function renderNow() {
   title.removeAttribute('aria-label');
   title.textContent = titleFor(view, state);
   // Listenansicht: Symbol der Liste in Listenfarbe vor dem Namen (bei Einstellung "Symbol")
-  const titleList = view.name === 'list' ? state.lists.find((list) => list.id === view.id) : null;
+  const titleList = view.name === 'list' || (view.name === 'search' && view.id) ? state.lists.find((list) => list.id === view.id) : null;
   const titleIcon = shownIcon(titleList);
   if (titleIcon) {
     const mark = iconElement(titleIcon, 'list-icon title-icon');
@@ -158,7 +159,6 @@ function renderNow() {
   document.title = view.name === 'lists' ? getAppName() : `${title.textContent} · ${getAppName()}`;
   backButton.hidden = parentPath(route) === null;
   settingsButton.hidden = view.name !== 'lists';
-  searchButton.hidden = view.name !== 'lists';
   weekButton.hidden = view.name !== 'lists';
   if (view.name === 'lists') resetWeek();
   const viewList = view.name === 'list' ? state.lists.find((list) => list.id === view.id) : null;
@@ -167,6 +167,8 @@ function renderNow() {
   viewButton.hidden = !(viewList && isShoppingList(viewList.id));
   viewButton.replaceChildren(icon(shopping ? 'lists' : 'grid', 24));
   viewButton.setAttribute('aria-label', shopping ? t('header.listView') : t('header.tileView'));
+  // Lupe: auf der Startseite Suche in allen Listen, in einer Liste Suche in dieser (nicht in der Einkaufsansicht, die hat ihr Feld)
+  searchButton.hidden = !(view.name === 'lists' || (viewList && !shopping));
   sortButton.hidden = !viewList?.features.move || shopping;
   shareButton.hidden = !viewList;
   sortButton.classList.toggle('active', sortMode.value && !sortButton.hidden);
@@ -175,7 +177,10 @@ function renderNow() {
   // In der Einkaufsansicht kommt Neues über das Feld oben, der Plus-Knopf würde nur Kacheln verdecken
   fab.hidden = !['lists', 'list'].includes(view.name) || shopping || !store.get().lists.some((list) => list.available && list.features.create);
   if (!shopping) shoppingBar.unmount();
-  if (view.name === 'search') searchBar.mount();
+  if (view.name === 'search') {
+    const scope = view.id ? state.lists.find((list) => list.id === view.id) : null;
+    searchBar.mount(scope ? t('search.placeholderList', { list: scope.name }) : t('search.placeholder'));
+  }
   else searchBar.unmount();
   if (shopping) shoppingBar.mount(viewList.id);
   keepAwake(shopping);
@@ -214,7 +219,7 @@ function renderNow() {
   sheet.sync(route, state);
 }
 
-// Auf der Startseite oben nach unten ziehen öffnet die Suche.
+// Oben nach unten ziehen öffnet die Suche: auf der Startseite über alle Listen, in einer Liste nur in dieser.
 const pullHint = $('#pull-hint');
 const PULL_LIMIT = 90;
 const PULL_TRIGGER = 40;
@@ -225,11 +230,14 @@ const setPull = (distance) => {
   pullHint.style.height = `${distance}px`;
   pullHint.style.opacity = String(Math.min(1, distance / PULL_TRIGGER));
   pullHint.classList.toggle('ready', distance >= PULL_TRIGGER);
+  pullHint.dataset.text = distance >= PULL_TRIGGER ? t('search.release') : t('search.pull');
 };
+// In einer Liste nur in der normalen Ansicht: nicht beim Sortieren, nicht in der Einkaufsansicht
+const canPullHere = () => router.current.name === 'lists' || (router.current.name === 'list' && !searchButton.hidden && !sortMode.value);
 content.addEventListener(
   'touchstart',
   (event) => {
-    const canPull = router.current.name === 'lists' && content.scrollTop <= 0 && event.touches.length === 1;
+    const canPull = canPullHere() && content.scrollTop <= 0 && event.touches.length === 1;
     pullStart = canPull ? event.touches[0].clientY : null;
   },
   { passive: true },
@@ -239,7 +247,7 @@ content.addEventListener(
   (event) => {
     if (pullStart === null) return;
     const dy = event.touches[0].clientY - pullStart;
-    if (dy <= 0 || content.scrollTop > 0) return setPull(0);
+    if (dy <= 0 || content.scrollTop > 0 || content.querySelector('.lifting, .dragging')) return setPull(0);
     // Ganz oben gehört die Geste der App, der Browser soll nicht selbst überscrollen oder neu laden.
     if (event.cancelable) event.preventDefault();
     setPull(Math.min(PULL_LIMIT, dy * 0.6));
@@ -250,20 +258,22 @@ const endPull = () => {
   const triggered = pullDistance >= PULL_TRIGGER;
   pullStart = null;
   setPull(0);
-  if (triggered) router.go('/suche');
+  if (triggered) router.go(searchPath(currentListId));
 };
 content.addEventListener('touchend', endPull, { passive: true });
 content.addEventListener('touchcancel', endPull, { passive: true });
 
-// Tastatur am PC: / öffnet die Suche, n eine neue Aufgabe (nur auf der Startseite und nicht beim Tippen).
+// Tastatur am PC: / öffnet die Suche (Startseite alle Listen, in einer Liste diese), n eine neue Aufgabe auf der Startseite. Nicht beim Tippen.
 document.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '') || document.querySelector('.sheet-root')) return;
-  if (router.current.name !== 'lists') return;
-  if (event.key === '/') {
+  if (event.key === '/' && !searchButton.hidden) {
     event.preventDefault();
-    router.go('/suche');
-  } else if (event.key === 'n' && !fab.hidden) {
+    router.go(searchPath(currentListId));
+    return;
+  }
+  if (router.current.name !== 'lists') return;
+  if (event.key === 'n' && !fab.hidden) {
     event.preventDefault();
     fab.click();
   }
@@ -271,7 +281,7 @@ document.addEventListener('keydown', (event) => {
 
 backButton.addEventListener('click', () => router.up());
 settingsButton.addEventListener('click', () => router.go('/einstellungen'));
-searchButton.addEventListener('click', () => router.go('/suche'));
+searchButton.addEventListener('click', () => router.go(searchPath(currentListId)));
 weekButton.addEventListener('click', () => router.go('/woche'));
 // Liste teilen: offene Einträge als Text über das Android-Teilen-Menü, sonst in die Zwischenablage.
 shareButton.addEventListener('click', async () => {

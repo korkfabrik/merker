@@ -862,12 +862,11 @@ body {
 }
 
 #pull-hint::before {
-  content: 'Ziehen zum Suchen';
+  content: attr(data-text);
   padding-bottom: 8px;
 }
 
 #pull-hint.ready::before {
-  content: 'Loslassen zum Suchen';
   color: var(--primary);
   font-weight: 600;
 }

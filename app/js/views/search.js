@@ -19,12 +19,14 @@ export class SearchBar {
     this.onInput = onInput;
   }
 
-  mount() {
-    if (this.#input) return;
+  // placeholder: Text im leeren Feld (Suche in allen Listen oder in einer). Wechselt er, wird das Feld neu angelegt.
+  mount(placeholder = t('search.placeholder')) {
+    if (this.#input && this.#input.placeholder === placeholder) return;
+    if (this.#input) this.unmount();
     this.#input = h('input', {
       type: 'search',
       class: 'composer-input',
-      placeholder: t('search.placeholder'),
+      placeholder,
       'aria-label': t('search.label'),
       enterkeyhint: 'search',
     });
@@ -86,18 +88,20 @@ export function renderSearch(root, ctx, query) {
   }
   const now = new Date();
   const hits = [];
-  for (const list of state.lists) {
+  // Suche in einer Liste (#/suche/<entity>): nur deren Aufgaben, ohne Listennamen und ohne Listen-Treffer
+  const scoped = ctx.route.id ? state.lists.filter((list) => list.id === ctx.route.id) : null;
+  for (const list of scoped ?? state.lists) {
     for (const item of state.items[list.id] ?? []) {
       if (String(item.uid).startsWith('tmp-')) continue;
       // Jedes Suchwort muss in Titel, Beschreibung oder Listenname vorkommen ("milch haushalt" geht also auch).
       // Mindestens ein Wort muss in der Aufgabe selbst stehen, sonst erscheint die Liste oben statt aller ihrer Aufgaben.
       const own = `${item.summary} ${item.description ?? ''}`.toLocaleLowerCase(locale);
-      const text = `${own} ${list.name.toLocaleLowerCase(locale)}`;
+      const text = scoped ? own : `${own} ${list.name.toLocaleLowerCase(locale)}`;
       if (words.every((word) => text.includes(word)) && words.some((word) => own.includes(word))) hits.push({ list, item });
     }
   }
   // Passende Listen oben, zum direkten Öffnen
-  const listHits = state.lists.filter((list) => words.every((word) => list.name.toLocaleLowerCase(locale).includes(word)));
+  const listHits = scoped ? [] : state.lists.filter((list) => words.every((word) => list.name.toLocaleLowerCase(locale).includes(word)));
   if (listHits.length) {
     root.append(
       h('h2', { class: 'section-title' }, t('search.lists')),
@@ -156,7 +160,7 @@ export function renderSearch(root, ctx, query) {
     h(
       'ul',
       { class: 'plain-list items', onclick: () => addRecentSearch(query) },
-      items.slice(0, 100).map((item) => itemRow(item, byItem.get(item).list, ctx, now, { showList: true, highlight: words })),
+      items.slice(0, 100).map((item) => itemRow(item, byItem.get(item).list, ctx, now, { showList: !scoped, highlight: words })),
     );
   if (open.length) root.append(rows(open));
   if (done.length && showDone) root.append(h('h2', { class: 'section-title' }, t('search.completed')), rows(done));

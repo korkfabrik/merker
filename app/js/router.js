@@ -3,6 +3,7 @@
 
 export const listPath = (entityId) => `/liste/${encodeURIComponent(entityId)}`;
 export const listSettingsPath = (entityId) => `/einstellungen/${encodeURIComponent(entityId)}`;
+export const searchPath = (entityId) => (entityId ? `/suche/${encodeURIComponent(entityId)}` : '/suche');
 export const itemPath = (entityId, uid) => `${listPath(entityId)}/${encodeURIComponent(uid)}`;
 
 export function parseRoute(hash) {
@@ -17,6 +18,8 @@ export function parseRoute(hash) {
     return { name: 'item', id: parts[1], uid: parts[2], path: itemPath(parts[1], parts[2]) };
   }
   if (parts[0] === 'liste' && parts[1]) return { name: 'list', id: parts[1], uid: null, path: listPath(parts[1]) };
+  // Suche in einer Liste: #/suche/<entity>
+  if (parts[0] === 'suche' && parts[1]) return { name: 'search', id: parts[1], uid: null, path: searchPath(parts[1]) };
   if (parts[0] === 'suche') return { name: 'search', id: null, uid: null, path: '/suche' };
   if (parts[0] === 'woche') return { name: 'week', id: null, uid: null, path: '/woche' };
   // Unterseiten der Einstellungen haben kurze Namen, Listen-IDs enthalten immer einen Punkt (todo.…)
@@ -29,6 +32,7 @@ export function parseRoute(hash) {
 export function parentPath(route) {
   if (route.name === 'lists') return null;
   if (route.name === 'item') return listPath(route.id);
+  if (route.name === 'search' && route.id) return listPath(route.id);
   if (route.name === 'listSettings') return '/einstellungen/listen';
   if (route.name === 'settingsPage') return '/einstellungen';
   return '/';
