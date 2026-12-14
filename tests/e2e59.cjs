@@ -44,6 +44,9 @@ const calls = async () => (await fetch(`${BASE}/__mock/calls`)).json();
     await page.keyboard.press('Enter');
     await page.waitForSelector('.new-sub-text:text-is("C")');
     ok('Unteraufgabe mit dem Stift geändert');
+    assert.equal(await page.locator('.sheet .check-add-input').getAttribute('enterkeyhint'), 'enter');
+    assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('check-add-input')), 'Fokus nach Enter verloren');
+    ok('Neue Aufgabe: nach Enter weiter im Feld für Unteraufgaben');
 
     const hC = await page.locator('.sub-swipe', { hasText: 'C' }).locator('.sub-handle').boundingBox();
     const rA = await page.locator('.sub-swipe', { hasText: 'A' }).boundingBox();
@@ -74,6 +77,18 @@ const calls = async () => (await fetch(`${BASE}/__mock/calls`)).json();
     await page.waitForSelector('#sheet-title');
     assert.equal(await page.locator('#sheet-title').getAttribute('autocapitalize'), 'none');
     ok('Titel beim Bearbeiten ohne Großschreibung');
+
+    // 4b. Nach Enter bleibt man im Feld für die nächste Unteraufgabe, die Taste heißt "Enter" statt "Fertig" (Android schließt sonst die Tastatur)
+    assert.equal(await page.locator('.sheet .check-add-input').getAttribute('enterkeyhint'), 'enter');
+    await page.fill('.sheet .check-add-input', 'E');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.check-text:text-is("E")');
+    await page.waitForTimeout(400);
+    assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('check-add-input')), 'Fokus nach Enter verloren');
+    await page.keyboard.type('F');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.check-text:text-is("F")');
+    ok('Bearbeiten: nach Enter gleich die nächste Unteraufgabe tippen');
 
     // 5. Einkaufsansicht im breiten Fenster: Kacheln bleiben etwa so groß wie auf dem Handy
     await page.keyboard.press('Escape');

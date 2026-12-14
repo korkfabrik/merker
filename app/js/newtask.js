@@ -42,7 +42,7 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
   );
   // Unteraufgaben: erst nach Tipp auf "+ Unteraufgabe" sichtbar, damit der Dialog schlank bleibt
   const subs = [];
-  const subInput = h('input', { class: 'field-input check-add-input', type: 'text', placeholder: t('sheet.addSubtask'), enterkeyhint: 'done', 'aria-label': t('sheet.addSubtask') });
+  const subInput = h('input', { class: 'field-input check-add-input', type: 'text', placeholder: t('sheet.addSubtask'), enterkeyhint: 'enter', 'aria-label': t('sheet.addSubtask') });
   const subList = h('ul', { class: 'plain-list sub-list new-subs' });
   const subField = h('div', { class: 'field sub-field', hidden: true }, h('span', { class: 'field-label' }, t('sheet.subtasks')), subList, h('div', { class: 'check-add' }, subInput, h('button', { class: 'btn press', type: 'button', onclick: () => addSub() }, t('sheet.addSubtaskButton'))));
   const subButton = h('button', { class: 'label-btn press', type: 'button', onclick: () => openSubs() }, icon('plus', 16), t('sheet.subtaskButton'));

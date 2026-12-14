@@ -150,12 +150,14 @@ export class ItemSheet {
         },
       );
     };
-    const addInput = h('input', { class: 'field-input check-add-input', type: 'text', placeholder: t('sheet.addSubtask'), enterkeyhint: 'done', 'aria-label': t('sheet.addSubtask') });
+    const addInput = h('input', { class: 'field-input check-add-input', type: 'text', placeholder: t('sheet.addSubtask'), enterkeyhint: 'enter', 'aria-label': t('sheet.addSubtask') });
     const addNow = () => {
       const text = addInput.value.trim();
       if (!text) return;
       addInput.value = '';
       persistDescription(addChecklistLine(body, text));
+      // Neu zeichnen nimmt das Feld kurz aus dem Dialog: Fokus zurück, damit gleich die nächste Unteraufgabe folgen kann
+      addInput.focus({ preventScroll: true });
     };
     addInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {

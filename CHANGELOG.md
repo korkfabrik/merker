@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.10.1
+
+Nach Enter in "Unteraufgabe hinzufügen" bleibt man im Feld und kann gleich die nächste eintippen. Beim Bearbeiten ging der Fokus bisher verloren, und auf Android schloss die Taste "Fertig" die Tastatur. Die Taste zeigt jetzt Enter.
+
 ## Version 1.10.0
 
 Das Zahnrad gibt es jetzt auch in einer Liste und führt direkt zu den Einstellungen dieser Liste. Bei "Neue Aufgabe" lassen sich Unteraufgaben wie beim Bearbeiten mit dem Stift ändern und am Griff umsortieren. Der Titel wird in beiden Dialogen nicht mehr automatisch großgeschrieben. Im breiten Fenster bleiben die Kacheln der Einkaufsansicht etwa so groß wie auf dem Handy, statt die ganze Breite zu füllen.
