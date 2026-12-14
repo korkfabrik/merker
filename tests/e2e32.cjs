@@ -32,7 +32,7 @@ const ok = (n) => console.log('OK  ', n);
   await page.locator('.sub-field .check-add-input').fill('Abkleben');
   await page.locator('.sub-field .check-add-input').press('Enter');
   await page.locator('.sub-field .check-add-input').fill('Streichen');
-  await page.locator('.new-sub', { hasText: 'Abkleben' }).locator('button').click();
+  await page.locator('.new-sub', { hasText: 'Abkleben' }).locator('button[aria-label="Entfernen: Abkleben"]').click();
   assert.deepEqual(await page.locator('.new-sub-text').allInnerTexts(), ['Farbe kaufen']);
   await page.locator('.sheet input[name=title]').fill('Zimmer streichen');
   await page.locator('.sheet textarea').fill('Wohnzimmer');

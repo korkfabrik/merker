@@ -92,7 +92,7 @@ export class ItemSheet {
 
     // Eigener autocomplete-Wert: Chrome hält "Titel" sonst für die Anrede einer Adresse und bietet Adressen und Passwörter an.
     // autocomplete="off" schaltet auf Android die Wortvorschläge ab, deshalb nicht.
-    const title = h('input', { class: 'field-input', name: 'title', id: 'sheet-title', type: 'text', value: stripPrio(item.summary), enterkeyhint: 'done', autocomplete: 'merker-task-title' });
+    const title = h('input', { class: 'field-input', name: 'title', id: 'sheet-title', type: 'text', autocapitalize: 'none', value: stripPrio(item.summary), enterkeyhint: 'done', autocomplete: 'merker-task-title' });
     const prio = h('button', { class: 'label-btn prio-toggle press', type: 'button', name: 'prio', 'aria-pressed': String(isPrio(item.summary)), 'aria-label': t('item.prioToggle') }, h('span', { 'aria-hidden': 'true' }, '❗'), t('item.prio'));
     // Wer gerade im Titel oder in der Beschreibung tippt, behält die Tastatur. Sonst öffnet sich keine.
     const backToTyping = keepTyping(prio);

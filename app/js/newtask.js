@@ -7,6 +7,7 @@ import { splitLines, CONFIRM_FROM } from './multiline.js';
 import { errorText } from './repository.js';
 import { hueStyle, getLastTarget, setLastTarget } from './settings.js';
 import { pickList } from './picker.js';
+import { attachReorder } from './reorder.js';
 import { quickDates, dateStampButton } from './quickdates.js';
 import { t } from './i18n.js';
 
@@ -21,7 +22,7 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
   history.pushState({ n: (history.state?.n ?? 0) + 1, picker: true, newTask: true }, '', location.href);
 
   // Eigener autocomplete-Wert gegen Adress- und Passwortvorschläge von Chrome (siehe sheet.js)
-  const title = h('input', { class: 'field-input', name: 'title', id: 'new-title', type: 'text', autocapitalize: 'sentences', enterkeyhint: 'done', autocomplete: 'merker-task-title' });
+  const title = h('input', { class: 'field-input', name: 'title', id: 'new-title', type: 'text', autocapitalize: 'none', enterkeyhint: 'done', autocomplete: 'merker-task-title' });
   const prio = h('button', { class: 'label-btn prio-toggle press', type: 'button', name: 'prio', 'aria-pressed': 'false', 'aria-label': t('item.prioToggle') }, h('span', { 'aria-hidden': 'true' }, '❗'), t('item.prio'));
   // Wer gerade im Titel oder in der Beschreibung tippt, behält die Tastatur. Sonst öffnet sich keine.
   const backToTyping = keepTyping(prio);
@@ -42,22 +43,56 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
   // Unteraufgaben: erst nach Tipp auf "+ Unteraufgabe" sichtbar, damit der Dialog schlank bleibt
   const subs = [];
   const subInput = h('input', { class: 'field-input check-add-input', type: 'text', placeholder: t('sheet.addSubtask'), enterkeyhint: 'done', 'aria-label': t('sheet.addSubtask') });
-  const subList = h('ul', { class: 'plain-list new-subs' });
+  const subList = h('ul', { class: 'plain-list sub-list new-subs' });
   const subField = h('div', { class: 'field sub-field', hidden: true }, h('span', { class: 'field-label' }, t('sheet.subtasks')), subList, h('div', { class: 'check-add' }, subInput, h('button', { class: 'btn press', type: 'button', onclick: () => addSub() }, t('sheet.addSubtaskButton'))));
   const subButton = h('button', { class: 'label-btn press', type: 'button', onclick: () => openSubs() }, icon('plus', 16), t('sheet.subtaskButton'));
+  // Wie beim Bearbeiten: Griff zum Umsortieren (ab zwei), Stift zum Ändern. Das X entfernt sofort.
   const renderSubs = () => {
     subList.replaceChildren(
-      ...subs.map((text, index) =>
-        h(
-          'li',
-          { class: 'new-sub' },
-          h('span', { class: 'check-box', 'aria-hidden': 'true' }),
-          h('span', { class: 'new-sub-text' }, text),
-          h('button', { class: 'recent-remove press', type: 'button', 'aria-label': t('search.removeRecent', { text }), onclick: () => { subs.splice(index, 1); renderSubs(); } }, icon('close', 16)),
-        ),
-      ),
+      ...subs.map((text, index) => {
+        const line = h('div', { class: 'sub-line new-sub' }, h('span', { class: 'check-box', 'aria-hidden': 'true' }), h('span', { class: 'new-sub-text' }, text));
+        const pencil = h('button', { class: 'sub-edit press', type: 'button', 'aria-label': t('sheet.editSubtask', { text }) }, icon('edit', 20));
+        pencil.addEventListener('click', () => {
+          const input = h('input', { class: 'field-input sub-edit-input', type: 'text', value: text, enterkeyhint: 'done', 'aria-label': t('sheet.subtask') });
+          let finished = false;
+          const finish = (keep) => {
+            if (finished) return;
+            finished = true;
+            const next = input.value.trim();
+            if (keep && next) subs[index] = next;
+            renderSubs();
+          };
+          input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              finish(true);
+              subInput.focus({ preventScroll: true });
+            } else if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              finish(false);
+            }
+          });
+          input.addEventListener('blur', () => finish(true));
+          line.replaceChildren(input);
+          input.focus();
+          input.select();
+        });
+        const remove = h('button', { class: 'sub-edit press', type: 'button', 'aria-label': t('search.removeRecent', { text }), onclick: () => { subs.splice(index, 1); renderSubs(); } }, icon('close', 18));
+        line.append(pencil, remove);
+        if (subs.length > 1) line.prepend(h('span', { class: 'drag-handle sub-handle', role: 'button', 'aria-label': t('sheet.reorderSubtask', { text }) }, icon('drag', 22)));
+        return h('li', { class: 'sub-swipe', 'data-uid': String(index) }, line);
+      }),
     );
   };
+  attachReorder(subList, () => subList.closest('.sheet'), (uid, previousUid) => {
+    const from = Number(uid);
+    const [moved] = subs.splice(from, 1);
+    // previousUid ist die alte Stelle des neuen Vorgängers, nach dem Herausnehmen eins weiter vorn, wenn er dahinter lag
+    const prev = previousUid === null ? -1 : Number(previousUid) - (Number(previousUid) > from ? 1 : 0);
+    subs.splice(prev + 1, 0, moved);
+    renderSubs();
+  });
   function openSubs() {
     subField.hidden = false;
     subButton.hidden = true;

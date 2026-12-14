@@ -2,7 +2,7 @@
 import { HAClient } from './ha-client.js';
 import { Store } from './store.js';
 import { Repository } from './repository.js';
-import { Router, parentPath, listPath, searchPath } from './router.js';
+import { Router, parentPath, listPath, searchPath, listSettingsPath } from './router.js';
 import { touchRecentList } from './settings.js';
 import { ItemSheet } from './sheet.js';
 import { createToast } from './toast.js';
@@ -158,7 +158,6 @@ function renderNow() {
   }
   document.title = view.name === 'lists' ? getAppName() : `${title.textContent} · ${getAppName()}`;
   backButton.hidden = parentPath(route) === null;
-  settingsButton.hidden = view.name !== 'lists';
   weekButton.hidden = view.name !== 'lists';
   if (view.name === 'lists') resetWeek();
   const viewList = view.name === 'list' ? state.lists.find((list) => list.id === view.id) : null;
@@ -171,6 +170,8 @@ function renderNow() {
   searchButton.hidden = !(view.name === 'lists' || (viewList && !shopping));
   sortButton.hidden = !viewList?.features.move || shopping;
   shareButton.hidden = !viewList;
+  // Zahnrad: auf der Startseite alle Einstellungen, in einer Liste deren Einstellungen
+  settingsButton.hidden = !(view.name === 'lists' || viewList);
   sortButton.classList.toggle('active', sortMode.value && !sortButton.hidden);
   sortButton.setAttribute('aria-pressed', String(sortMode.value));
   currentListId = view.name === 'list' ? view.id : null;
@@ -280,7 +281,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 backButton.addEventListener('click', () => router.up());
-settingsButton.addEventListener('click', () => router.go('/einstellungen'));
+settingsButton.addEventListener('click', () => router.go(router.current.name === 'list' ? listSettingsPath(router.current.id) : '/einstellungen'));
 searchButton.addEventListener('click', () => router.go(searchPath(currentListId)));
 weekButton.addEventListener('click', () => router.go('/woche'));
 // Liste teilen: offene Einträge als Text über das Android-Teilen-Menü, sonst in die Zwischenablage.

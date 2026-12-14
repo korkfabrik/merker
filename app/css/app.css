@@ -3071,11 +3071,11 @@ mark.hit {
 }
 
 .new-sub {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-  padding: 0 0 0 4px;
+  min-height: 44px;
+}
+
+.new-sub .check-box {
+  margin: 0 12px 0 4px;
 }
 
 .new-sub-text {
@@ -3436,6 +3436,17 @@ mark.hit {
 .shop-grid.cols-4 .shop-tile {
   padding: 6px 4px;
   gap: 2px;
+}
+
+/* Breite Fenster (Tablet, PC): Kacheln behalten etwa ihre Handygröße, es passen mehr in eine Reihe */
+@media (min-width: 560px) {
+  .shop-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+
+  .shop-grid.cols-4 {
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  }
 }
 
 .shop-grid.cols-4 .shop-icon {
