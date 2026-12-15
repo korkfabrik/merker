@@ -320,13 +320,17 @@ router.start();
     if (!state.listsSynced || state.status !== 'online') return;
     stop();
     if (!state.configListId) return;
+    // Nur Sicherungen des angemeldeten HA-Benutzers
     let newest;
+    let user;
     try {
-      newest = configBackups(await repo.configItems())[0];
+      user = await repo.currentUser();
+      if (!user) return;
+      newest = configBackups(await repo.configItems(), user.id)[0];
     } catch {
       return;
     }
-    if (!newest || newest.backup.exported <= getConfigSeen()) return;
+    if (!newest || newest.backup.exported <= getConfigSeen(user.id)) return;
     const when = backupDate(newest.backup.exported, lang);
     const answer = await openPicker(t('backup.startTitle'), (close) => [
       h('button', { class: 'pick-row press', type: 'button', onclick: () => close('apply', false) }, h('span', { class: 'pick-name' }, t('backup.startApply')), h('span', { class: 'pick-count' }, t('settings.importFrom', { date: when }))),
@@ -334,7 +338,7 @@ router.start();
     ]);
     // Auch Wegwischen zählt als Nein: dieselbe Sicherung fragt nicht noch einmal
     if (answer === 'apply') applyBackup(newest.backup);
-    else setConfigSeen(newest.backup.exported);
+    else setConfigSeen(user.id, newest.backup.exported);
   });
 }
 

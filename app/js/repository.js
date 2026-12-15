@@ -491,6 +491,17 @@ export class Repository {
     return id;
   }
 
+  // Angemeldeter HA-Benutzer { id, name }. Sicherungen gehören immer zu einem Benutzer. Ohne Verbindung null.
+  #user = null;
+  async currentUser() {
+    if (this.#user) return this.#user;
+    if (this.offline) return null;
+    const user = await this.ha.getCurrentUser();
+    if (!user?.id) return null;
+    this.#user = { id: user.id, name: user.name ?? '' };
+    return this.#user;
+  }
+
   // Einträge der Liste einmal holen (sie ist nicht dauerhaft abonniert)
   configItems() {
     const entityId = this.store.get().configListId;

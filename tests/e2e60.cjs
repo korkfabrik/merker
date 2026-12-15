@@ -123,6 +123,29 @@ const readMine = (page) => page.evaluate((keys) => Object.fromEntries(keys.map((
     assert.equal(await page.locator('.pick-row').count(), 0);
     ok('Abgelehnte und eigene Sicherungen fragen nicht erneut');
 
+    // 7. Anderer HA-Benutzer: sieht die Sicherung nicht, wird beim Start nicht gefragt und sichert getrennt
+    const items = await (await fetch(`${BASE}/__mock/items?entity=todo.merker_config`)).json();
+    assert.match(items[0].summary, /^Einstellungen von Test, \d{2}\.\d{2}\.\d{4}/);
+    assert.equal(JSON.parse(items[0].description).user.id, 'u1');
+    await fetch(`${BASE}/__mock/user?id=u2&name=Anna`, { method: 'POST' });
+    const anna = await (await browser.newContext({ locale: 'de-DE', viewport: { width: 390, height: 900 } })).newPage();
+    anna.on('pageerror', (e) => errors.push(e.message));
+    await anna.goto(APP);
+    await anna.waitForSelector('.list-tile');
+    await anna.waitForTimeout(1500);
+    assert.equal(await anna.locator('.pick-row').count(), 0, 'Anna wird nach der Sicherung von Test gefragt');
+    await anna.evaluate(() => { location.hash = '#/einstellungen/sichern'; });
+    await anna.waitForFunction(() => document.querySelector('.menu-row .menu-summary')?.textContent === 'Noch keine Sicherung');
+    await anna.evaluate(() => localStorage.setItem('merker.theme', 'light'));
+    await anna.locator('.menu-row', { hasText: 'Jetzt sichern' }).click();
+    await anna.waitForFunction(() => /Letzte Sicherung/.test(document.querySelector('.menu-row .menu-summary')?.textContent ?? ''));
+    await anna.locator('.menu-row', { hasText: 'Sicherung laden' }).click();
+    await anna.waitForSelector('.pick-row');
+    assert.equal(await anna.locator('.pick-row').count(), 1, 'Anna sieht nur ihre eigene Sicherung');
+    const both = await (await fetch(`${BASE}/__mock/items?entity=todo.merker_config`)).json();
+    assert.deepEqual(both.map((item) => JSON.parse(item.description).user.name).sort(), ['Anna', 'Test']);
+    ok('Jeder HA-Benutzer hat seine eigenen Sicherungen');
+
     assert.deepEqual(errors, []);
   } catch (err) {
     console.error('FEHLER', err);

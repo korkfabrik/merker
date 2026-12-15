@@ -197,6 +197,11 @@ export class HAClient {
     return this.conn.sendMessagePromise({ type: 'config/entity_registry/update', entity_id: entityId, icon: icon ?? null });
   }
 
+  // Angemeldeter Benutzer: { id, name, is_admin, ... }
+  getCurrentUser() {
+    return this.conn.sendMessagePromise({ type: 'auth/current_user' });
+  }
+
   async getUserData(key) {
     const result = await this.conn.sendMessagePromise({ type: 'frontend/get_user_data', key });
     return result?.value ?? null;

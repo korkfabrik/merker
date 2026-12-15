@@ -26,7 +26,8 @@ export const BACKUP_KEYS = [
   'merker.theme',
 ];
 
-export function exportSettings() {
+// user: { id, name } des angemeldeten HA-Benutzers. Sicherungen in Home Assistant gehören immer zu einem Benutzer.
+export function exportSettings(user = null) {
   const settings = {};
   for (const key of BACKUP_KEYS) {
     try {
@@ -36,7 +37,9 @@ export function exportSettings() {
       // Speicher gesperrt: Schlüssel fehlt in der Datei
     }
   }
-  return { app: 'merker', version: APP_VERSION, exported: new Date().toISOString(), settings };
+  const data = { app: 'merker', version: APP_VERSION, exported: new Date().toISOString(), settings };
+  if (user?.id) data.user = { id: user.id, name: user.name ?? '' };
+  return data;
 }
 
 // Prüft die Datei. Gibt die übernehmbaren Einträge zurück oder null, wenn es keine Merker-Sicherung ist.
@@ -49,7 +52,8 @@ export function readBackup(text) {
   }
   if (!data || data.app !== 'merker' || !data.settings || typeof data.settings !== 'object') return null;
   const entries = Object.entries(data.settings).filter(([key, value]) => BACKUP_KEYS.includes(key) && typeof value === 'string');
-  return { exported: typeof data.exported === 'string' ? data.exported : null, entries };
+  const user = data.user && typeof data.user.id === 'string' ? { id: data.user.id, name: String(data.user.name ?? '') } : null;
+  return { exported: typeof data.exported === 'string' ? data.exported : null, entries, user };
 }
 
 // Ersetzt die Einstellungen dieses Geräts durch die aus der Sicherung. Was in der Sicherung fehlt, geht auf die Vorgabe zurück.
@@ -74,29 +78,32 @@ export function backupFileName(date = new Date()) {
 export const CONFIG_LIST_NAME = 'Merker config';
 export const isConfigList = (entityId) => /^todo\.merker_config(_\d+)?$/.test(entityId);
 
-// Zeitpunkt der neuesten Sicherung aus der Liste, die dieses Gerät schon kennt (selbst gesichert, geladen oder abgelehnt).
+// Zeitpunkt der neuesten Sicherung aus der Liste, die dieses Gerät schon kennt (selbst gesichert, geladen oder abgelehnt), je HA-Benutzer.
 // Nur bei einer neueren fragt Merker beim Start nach.
 const SEEN_KEY = 'merker.configSeen';
-export function getConfigSeen() {
+function seenMap() {
   try {
-    return localStorage.getItem(SEEN_KEY) ?? '';
+    const value = JSON.parse(localStorage.getItem(SEEN_KEY));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   } catch {
-    return '';
+    return {};
   }
 }
-export function setConfigSeen(exported) {
+export const getConfigSeen = (userId) => (typeof seenMap()[userId] === 'string' ? seenMap()[userId] : '');
+export function setConfigSeen(userId, exported) {
+  if (!userId || !exported || exported <= getConfigSeen(userId)) return;
   try {
-    if (exported && exported > getConfigSeen()) localStorage.setItem(SEEN_KEY, exported);
+    localStorage.setItem(SEEN_KEY, JSON.stringify({ ...seenMap(), [userId]: exported }));
   } catch {
     // ignorieren
   }
 }
 
-// Einträge der Liste: neueste zuerst, nur gültige Sicherungen
-export function configBackups(items) {
+// Einträge der Liste, die diesem HA-Benutzer gehören: neueste zuerst, nur gültige Sicherungen
+export function configBackups(items, userId) {
   return items
     .map((item) => ({ item, backup: readBackup(item.description ?? '') }))
-    .filter((entry) => entry.backup && entry.backup.exported)
+    .filter((entry) => entry.backup && entry.backup.exported && entry.backup.user?.id === userId)
     .sort((a, b) => (a.backup.exported < b.backup.exported ? 1 : -1));
 }
 

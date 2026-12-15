@@ -58,6 +58,7 @@ let dropOnAdd = false;
 let slowNext = 0; // nächste Aktion (call_service) erst nach so vielen Millisekunden beantworten
 const entityIcons = {}; // Entitätsregistrierung: entityId -> Symbol (mdi:...)
 let notAdmin = false; // Benutzer ohne Administrator-Rechte nachstellen
+let currentUser = { id: 'u1', name: 'Test' }; // auth/current_user
 
 // Symboldateien wie im HA-Frontend: /static/mdi/iconMetadata.json nennt Teildateien und ab welchem Namen sie gelten,
 // jede Teildatei ist ein Objekt Name -> SVG-Pfad. Gebaut aus @mdi/js.
@@ -201,6 +202,12 @@ const server = http.createServer((req, res) => {
     res.writeHead(200).end('ok');
     return;
   }
+  // Angemeldeter Benutzer für auth/current_user, zum Beispiel ?id=u2&name=Anna
+  if (url.pathname === '/__mock/user' && req.method === 'POST') {
+    currentUser = { id: url.searchParams.get('id') ?? 'u1', name: url.searchParams.get('name') ?? 'Test' };
+    res.writeHead(200).end('ok');
+    return;
+  }
   if (url.pathname === '/__mock/not-admin' && req.method === 'POST') {
     notAdmin = true;
     res.writeHead(200).end('ok');
@@ -286,6 +293,8 @@ wss.on('connection', (ws) => {
         else delete entityIcons[msg.entity_id];
         return ok({ entity_entry: { entity_id: msg.entity_id, icon: msg.icon ?? null } });
       }
+      case 'auth/current_user':
+        return send(ws, { id: msg.id, type: 'result', success: true, result: { id: currentUser.id, name: currentUser.name, is_owner: !notAdmin, is_admin: !notAdmin } });
       case 'frontend/get_user_data':
         return ok({ value: userData[msg.key] ?? null });
       case 'frontend/set_user_data':

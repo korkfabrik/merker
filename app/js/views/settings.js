@@ -458,13 +458,21 @@ const KEEP_BACKUPS = 5;
 function renderBackupPage(root, { state, repo, toast, rerender, section }) {
   const online = state.status === 'online';
   const fail = (err) => toast.show(t('toast.notSaved', { error: err?.code === 'unauthorized' ? t('error.adminRequired') : errorText(err) }), { error: true });
+  // Sicherungen des angemeldeten HA-Benutzers. Andere Benutzer sehen ihre eigenen.
+  const ownBackups = async () => {
+    const user = await repo.currentUser();
+    if (!user) throw new Error(t('settings.backupOffline'));
+    return configBackups(await repo.configItems(), user.id);
+  };
   const saveToHa = async () => {
-    const data = exportSettings();
-    await repo.addConfigItem(t('settings.backupItem', { date: backupDate(data.exported) }), JSON.stringify(data, null, 1));
-    setConfigSeen(data.exported);
-    // Nur die neuesten behalten
+    const user = await repo.currentUser();
+    if (!user) throw new Error(t('settings.backupOffline'));
+    const data = exportSettings(user);
+    await repo.addConfigItem(t('settings.backupItem', { name: user.name, date: backupDate(data.exported) }), JSON.stringify(data, null, 1));
+    setConfigSeen(user.id, data.exported);
+    // Nur die neuesten dieses Benutzers behalten
     try {
-      const old = configBackups(await repo.configItems()).slice(KEEP_BACKUPS);
+      const old = (await ownBackups()).slice(KEEP_BACKUPS);
       for (const entry of old) await repo.removeConfigItem(entry.item.uid);
     } catch {
       // Aufräumen ist nicht wichtig
@@ -485,7 +493,7 @@ function renderBackupPage(root, { state, repo, toast, rerender, section }) {
       onclick: async () => {
         let backups;
         try {
-          backups = configBackups(await repo.configItems());
+          backups = await ownBackups();
         } catch (err) {
           fail(err);
           return;
@@ -509,10 +517,9 @@ function renderBackupPage(root, { state, repo, toast, rerender, section }) {
       },
     });
     haRows = [saveRow, loadRow];
-    repo
-      .configItems()
-      .then((items) => {
-        const newest = configBackups(items)[0];
+    ownBackups()
+      .then((backups) => {
+        const newest = backups[0];
         lastSummary.textContent = newest ? t('settings.backupLast', { date: backupDate(newest.backup.exported) }) : t('settings.backupNone');
       })
       .catch(() => {
@@ -551,7 +558,7 @@ function renderBackupPage(root, { state, repo, toast, rerender, section }) {
 // Übernimmt eine Sicherung und startet neu
 export function applyBackup(backup) {
   importSettings(backup.entries);
-  setConfigSeen(backup.exported);
+  setConfigSeen(backup.user?.id, backup.exported);
   location.reload();
 }
 

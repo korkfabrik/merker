@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.11.1
+
+Sicherungen in der Liste "Merker config" gehören jetzt zum angemeldeten Home-Assistant-Benutzer. Jeder sieht beim Laden nur seine eigenen und wird beim Start nur nach seinen eigenen gefragt. Sicherungen aus 1.11.0 ohne Benutzer zeigt Merker nicht mehr an, einmal neu sichern reicht.
+
 ## Version 1.11.0
 
 Neue Seite "Sichern" in den Einstellungen. Alle Einstellungen dieses Geräts (Listenfarben, Sortierung, Startseite, Einkaufslisten, Darstellung, Bedienung, Sprache, Verläufe) lassen sich als Datei speichern oder in der Liste "Merker config" in Home Assistant sichern, die Merker selbst nirgends anzeigt. Findet Merker beim Start dort eine neuere Sicherung, fragt es einmal, ob es sie übernehmen soll. Merker bittet den Browser außerdem, seinen Speicher nicht von selbst zu räumen.
