@@ -26,7 +26,7 @@ Merker ist eine kleine Web-App (PWA), die direkt auf deinem Home-Assistant-Serve
 - **Offline:** zeigt ohne Verbindung den letzten Stand und sammelt Änderungen, bis Home Assistant wieder erreichbar ist.
 - **Android:** Text oder Links aus jeder App als neue Aufgabe teilen, Kurzbefehle am App-Symbol für "Neue Aufgabe" und die Einkaufsliste, Liste als Text teilen.
 - **Listen-Symbole:** wahlweise das Symbol der Liste aus Home Assistant in der Listenfarbe statt des farbigen Punkts, auch oben vor dem Namen in der Liste. Auswahl aus 44 Symbolen in Merker (gespeichert in Home Assistant), jedes andere in Home Assistant gesetzte Symbol wird auch angezeigt.
-- **Außerdem:** Suche über alle Listen oder in einer Liste (Lupe oben oder nach unten ziehen), Reihenfolge per Ziehen, Listenfarben, Listen anheften, ausblenden oder deaktivieren (Zahnrad in der Liste führt direkt zu ihren Einstellungen), neue lokale Listen anlegen (Farbe, Symbol und Einkaufsansicht gleich mit wählen), mehrere Zeilen einfügen für mehrere Aufgaben, Links und Telefonnummern als Knöpfe, hell und dunkel, Akzentfarben, kompakte Ansicht, Tastenkürzel am PC (`/` Suche, `n` neue Aufgabe).
+- **Außerdem:** Suche über alle Listen oder in einer Liste (Lupe oben oder nach unten ziehen), Reihenfolge per Ziehen, Listenfarben, Listen anheften, ausblenden oder deaktivieren (Zahnrad in der Liste führt direkt zu ihren Einstellungen), neue lokale Listen anlegen (Farbe, Symbol und Einkaufsansicht gleich mit wählen), mehrere Zeilen einfügen für mehrere Aufgaben, Links und Telefonnummern als Knöpfe, hell und dunkel, Akzentfarben, Einstellungen sichern und laden (als Datei oder in der Liste „Merker config“ in Home Assistant, ein neues Gerät fragt beim Start, ob es sie übernehmen soll), kompakte Ansicht, Tastenkürzel am PC (`/` Suche, `n` neue Aufgabe).
 - **Sprachen:** Deutsch und Englisch.
 
 Merker bietet nur an, was die Integration hinter einer Liste kann. Eine Liste nur zum Lesen bleibt nur zum Lesen.
@@ -71,7 +71,7 @@ Für ein Update die Dateien ersetzen. Merker zeigt dann "Version … verfügbar"
 
 ## Entwicklung
 
-Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 53 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
+Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 54 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
 
 ## Lizenz
 

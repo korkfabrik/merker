@@ -5,6 +5,7 @@ import { decodeFeatures, addDoneStamp, removeDoneStamp } from './rules.js';
 import { clearSnapshot } from './snapshot.js';
 import { getHomeLayout } from './settings.js';
 import { t } from './i18n.js';
+import { isConfigList, CONFIG_LIST_NAME } from './backup.js';
 import { loadQueue, saveQueue, clearQueue, overlay, enqueue, remap, isLocalUid, LOCAL_PREFIX } from './queue.js';
 
 export class OfflineError extends Error {
@@ -328,6 +329,7 @@ export class Repository {
     const loaded = {};
     for (const id of Object.keys(snapshot.items)) loaded[id] = true;
     const disabled = getHomeLayout().disabled;
+    snapshot = { ...snapshot, lists: snapshot.lists.filter((list) => !isConfigList(list.id)) };
     const lists = snapshot.lists.filter((list) => !disabled.includes(list.id));
     const items = {};
     for (const [id, entries] of Object.entries(snapshot.items)) {
@@ -341,7 +343,11 @@ export class Repository {
 
   #syncLists(todos) {
     this.#lastTodos = todos;
+    // Die Liste mit den Sicherungen der Einstellungen bleibt in Merker unsichtbar: keine Kachel, keine Suche, kein Ziel
+    const config = todos.find((entity) => isConfigList(entity.entity_id) && entity.state !== 'unavailable' && entity.state !== 'unknown');
+    if ((config?.entity_id ?? null) !== this.store.get().configListId) this.store.set({ configListId: config?.entity_id ?? null });
     const all = todos
+      .filter((entity) => !isConfigList(entity.entity_id))
       .map((entity) => ({
         id: entity.entity_id,
         name: entity.attributes.friendly_name || prettyName(entity.entity_id),
@@ -356,7 +362,7 @@ export class Repository {
     const disabled = new Set(getHomeLayout().disabled);
     const lists = all.filter((list) => !disabled.has(list.id));
     // Der erste Stand von Home Assistant ersetzt den gespeicherten. Gelöschte oder deaktivierte Listen verschwinden auch aus dem Zwischenspeicher.
-    this.store.set({ lists, allLists: all, fromCache: false });
+    this.store.set({ lists, allLists: all, fromCache: false, listsSynced: true });
     for (const id of Object.keys(this.store.get().items)) {
       if (!lists.some((list) => list.id === id)) this.store.removeItems(id);
     }
@@ -471,6 +477,51 @@ export class Repository {
   async createList(name) {
     if (this.store.get().status !== 'online') throw new OfflineError();
     await this.ha.createLocalTodoList(name);
+  }
+
+  // --- Sicherungen in der Liste "Merker config" ----------------------------------------------
+
+  // Legt die Liste an und wartet, bis Home Assistant sie meldet.
+  async createConfigList() {
+    if (this.store.get().configListId) return this.store.get().configListId;
+    await this.createList(CONFIG_LIST_NAME);
+    for (let i = 0; i < 100 && !this.store.get().configListId; i++) await new Promise((resolve) => setTimeout(resolve, 100));
+    const id = this.store.get().configListId;
+    if (!id) throw new Error(t('error.listNotCreated'));
+    return id;
+  }
+
+  // Einträge der Liste einmal holen (sie ist nicht dauerhaft abonniert)
+  configItems() {
+    const entityId = this.store.get().configListId;
+    if (!entityId || this.offline) return Promise.resolve([]);
+    return new Promise((resolve, reject) => {
+      let done = false;
+      let unsubscribe = null;
+      const finish = (fn) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        fn();
+        if (unsubscribe) Promise.resolve().then(unsubscribe);
+      };
+      const timer = setTimeout(() => finish(() => reject(new Error(t('error.unexpected')))), 10000);
+      this.ha
+        .subscribeItems(entityId, (items) => finish(() => resolve(items)))
+        .then((stop) => {
+          unsubscribe = stop;
+          if (!stop) finish(() => reject(new Error(t('error.unexpected'))));
+          else if (done) stop();
+        });
+    });
+  }
+
+  addConfigItem(summary, description) {
+    return this.ha.todoAction('add_item', this.store.get().configListId, { item: summary, description });
+  }
+
+  removeConfigItem(uid) {
+    return this.ha.todoAction('remove_item', this.store.get().configListId, { item: uid });
   }
 
   // Setzt den Eintrag in der Reihenfolge von Home Assistant hinter previousUid (null = an den Anfang).

@@ -18,7 +18,7 @@ const ok = (n) => console.log('OK  ', n);
   assert.match(status, /Home Assistant\s+http:\/\/localhost:8123/);
   assert.match(status, /App-Version\s+\d+\.\d+\.\d+/);
   const titles = await page.locator('.menu-title').allInnerTexts();
-  assert.deepEqual(titles, ['Listen', 'Darstellung', 'Bedienung', 'Sprache', 'Cache leeren', 'Abmelden']);
+  assert.deepEqual(titles, ['Listen', 'Darstellung', 'Bedienung', 'Sprache', 'Sichern', 'Cache leeren', 'Abmelden']);
   assert.equal(await page.locator('.menu-row', { hasText: 'Cache leeren' }).locator('.menu-chevron').count(), 0);
   const summaries = await page.locator('.menu-summary').allInnerTexts();
   assert.match(summaries[0], /^2 Listen$/);

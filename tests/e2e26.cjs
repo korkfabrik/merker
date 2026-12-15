@@ -46,7 +46,7 @@ const ok = (n) => console.log('OK  ', n);
   // D. Sprache in den Einstellungen wählen
   await page.goto(APP + '#/einstellungen');
   await page.waitForSelector('.menu-row');
-  assert.deepEqual(await page.locator('.menu-title').allInnerTexts(), ['Lists', 'Appearance', 'Controls', 'Language', 'Clear cache', 'Log out']);
+  assert.deepEqual(await page.locator('.menu-title').allInnerTexts(), ['Lists', 'Appearance', 'Controls', 'Language', 'Backup', 'Clear cache', 'Log out']);
   assert.match((await page.locator('.menu-summary').allInnerTexts())[3], /Automatic \(English\)/);
   await page.locator('.menu-row', { hasText: 'Language' }).click();
   assert.deepEqual(await page.locator('.choice-row').allInnerTexts(), ['Automatic (English)', 'Deutsch', 'English']);

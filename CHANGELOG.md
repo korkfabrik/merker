@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.11.0
+
+Neue Seite "Sichern" in den Einstellungen. Alle Einstellungen dieses Geräts (Listenfarben, Sortierung, Startseite, Einkaufslisten, Darstellung, Bedienung, Sprache, Verläufe) lassen sich als Datei speichern oder in der Liste "Merker config" in Home Assistant sichern, die Merker selbst nirgends anzeigt. Findet Merker beim Start dort eine neuere Sicherung, fragt es einmal, ob es sie übernehmen soll. Merker bittet den Browser außerdem, seinen Speicher nicht von selbst zu räumen.
+
 ## Version 1.10.1
 
 Nach Enter in "Unteraufgabe hinzufügen" bleibt man im Feld und kann gleich die nächste eintippen. Beim Bearbeiten ging der Fokus bisher verloren, und auf Android schloss die Taste "Fertig" die Tastatur. Die Taste zeigt jetzt Enter.

@@ -14,6 +14,7 @@ import { shownIcon, iconElement, LIST_ICON_NAMES } from '../listicons.js';
 import { getListMarker, setListMarker } from '../settings.js';
 import { errorText } from '../repository.js';
 import { THEMES, getTheme, setTheme } from '../theme.js';
+import { exportSettings, readBackup, importSettings, backupFileName, configBackups, setConfigSeen, backupDate as formatBackupDate } from '../backup.js';
 
 const STATUS_TEXT = {
   connecting: t('settings.status.connecting'),
@@ -316,13 +317,14 @@ function listIconCard(list, { repo, toast }) {
 }
 
 // Unterseiten der Einstellungen (Adresse #/einstellungen/<seite>)
-export const SETTINGS_PAGES = ['listen', 'darstellung', 'bedienung', 'sprache'];
+export const SETTINGS_PAGES = ['listen', 'darstellung', 'bedienung', 'sprache', 'sichern'];
 export const settingsPageTitle = (page) =>
   ({
     listen: t('settings.lists'),
     darstellung: t('settings.appearance'),
     bedienung: t('settings.controls'),
     sprache: t('settings.language'),
+    sichern: t('settings.backup'),
   })[page] ?? t('title.settings');
 
 // Große Zeile der Übersicht: Symbol, Titel, aktueller Stand, Pfeil
@@ -387,6 +389,7 @@ export function renderSettings(root, { state, repo, router }) {
       }),
       menuRow({ iconName: 'touch', title: t('settings.controls'), summary: t('settings.swipeSummary', { right: swipeActionName(gestures.right), left: swipeActionName(gestures.left) }), onclick: go('bedienung') }),
       menuRow({ iconName: 'language', title: t('settings.language'), summary: languageSummary(), onclick: go('sprache') }),
+      menuRow({ iconName: 'download', title: t('settings.backup'), summary: t('settings.backupSummary'), onclick: go('sichern') }),
     ),
     h(
       'div',
@@ -412,8 +415,148 @@ export function renderSettings(root, { state, repo, router }) {
   );
 }
 
+function downloadBackup(toast) {
+  const name = backupFileName();
+  const blob = new Blob([JSON.stringify(exportSettings(), null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = h('a', { href: url, download: name, hidden: true });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast?.show(t('settings.exported', { file: name }));
+}
+
+function chooseBackup(toast) {
+  const input = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    input.remove();
+    if (!file) return;
+    const backup = readBackup(await file.text());
+    if (!backup) {
+      toast?.show(t('settings.importInvalid'), { error: true });
+      return;
+    }
+    const date = backup.exported ? backupDate(backup.exported) : file.name;
+    const sure = await openPicker(t('settings.importConfirm'), (close) => [
+      h('button', { class: 'pick-row press', type: 'button', onclick: () => close('import', false) }, h('span', { class: 'pick-name' }, t('settings.importApply')), h('span', { class: 'pick-count' }, t('settings.importFrom', { date }))),
+    ]);
+    if (sure !== 'import') return;
+    applyBackup(backup);
+  });
+  document.body.append(input);
+  input.click();
+}
+
+const backupDate = (iso) => formatBackupDate(iso, lang);
+
+// Wie viele Sicherungen in der Liste "Merker config" bleiben (ältere werden beim Sichern entfernt)
+const KEEP_BACKUPS = 5;
+
+// Seite "Sichern": in Home Assistant (Liste "Merker config") und als Datei
+function renderBackupPage(root, { state, repo, toast, rerender, section }) {
+  const online = state.status === 'online';
+  const fail = (err) => toast.show(t('toast.notSaved', { error: err?.code === 'unauthorized' ? t('error.adminRequired') : errorText(err) }), { error: true });
+  const saveToHa = async () => {
+    const data = exportSettings();
+    await repo.addConfigItem(t('settings.backupItem', { date: backupDate(data.exported) }), JSON.stringify(data, null, 1));
+    setConfigSeen(data.exported);
+    // Nur die neuesten behalten
+    try {
+      const old = configBackups(await repo.configItems()).slice(KEEP_BACKUPS);
+      for (const entry of old) await repo.removeConfigItem(entry.item.uid);
+    } catch {
+      // Aufräumen ist nicht wichtig
+    }
+    toast.show(t('settings.backupSaved'));
+    rerender();
+  };
+  let haRows;
+  if (state.configListId) {
+    const lastSummary = h('span', { class: 'menu-summary' }, '…');
+    const saveRow = menuRow({ iconName: 'download', title: t('settings.backupNow'), summary: ' ', action: true, onclick: () => saveToHa().catch(fail) });
+    saveRow.querySelector('.menu-summary').replaceWith(lastSummary);
+    const loadRow = menuRow({
+      iconName: 'upload',
+      title: t('settings.backupLoad'),
+      summary: t('settings.backupLoadHint'),
+      action: true,
+      onclick: async () => {
+        let backups;
+        try {
+          backups = configBackups(await repo.configItems());
+        } catch (err) {
+          fail(err);
+          return;
+        }
+        if (!backups.length) {
+          toast.show(t('settings.backupNone'));
+          return;
+        }
+        const chosen = await openPicker(t('settings.backupLoad'), (close) =>
+          backups.map((entry) =>
+            h(
+              'button',
+              { class: 'pick-row press', type: 'button', onclick: () => close(entry, false) },
+              h('span', { class: 'pick-name' }, backupDate(entry.backup.exported)),
+              entry.backup.version ? h('span', { class: 'pick-count' }, `Merker ${entry.backup.version}`) : null,
+            ),
+          ),
+        );
+        if (!chosen?.backup) return;
+        applyBackup(chosen.backup);
+      },
+    });
+    haRows = [saveRow, loadRow];
+    repo
+      .configItems()
+      .then((items) => {
+        const newest = configBackups(items)[0];
+        lastSummary.textContent = newest ? t('settings.backupLast', { date: backupDate(newest.backup.exported) }) : t('settings.backupNone');
+      })
+      .catch(() => {
+        lastSummary.textContent = online ? '' : t('settings.backupOffline');
+      });
+  } else {
+    haRows = [
+      menuRow({
+        iconName: 'plus',
+        title: t('settings.backupCreate'),
+        summary: online ? t('settings.backupCreateHint') : t('settings.backupOffline'),
+        action: true,
+        onclick: async () => {
+          if (!online) return;
+          try {
+            await repo.createConfigList();
+            await saveToHa();
+          } catch (err) {
+            fail(err);
+          }
+        },
+      }),
+    ];
+  }
+  root.append(
+    section(t('settings.backupHa'), ...haRows),
+    h('p', { class: 'hue-note page-note' }, t('settings.backupHaHint')),
+    section(
+      t('settings.backupFile'),
+      menuRow({ iconName: 'download', title: t('settings.export'), summary: t('settings.exportHint'), action: true, onclick: () => downloadBackup(toast) }),
+      menuRow({ iconName: 'upload', title: t('settings.import'), summary: t('settings.importHint'), action: true, onclick: () => chooseBackup(toast) }),
+    ),
+  );
+}
+
+// Übernimmt eine Sicherung und startet neu
+export function applyBackup(backup) {
+  importSettings(backup.entries);
+  setConfigSeen(backup.exported);
+  location.reload();
+}
+
 // Eine Unterseite der Einstellungen
-export function renderSettingsPage(root, { state, router, route, rerender }) {
+export function renderSettingsPage(root, { state, repo, toast, router, route, rerender }) {
   const section = (title, ...children) => h('section', { class: 'settings-section' }, title ? h('h2', { class: 'section-title' }, title) : null, h('div', { class: 'menu-group menu-body' }, children));
   if (route.page === 'listen') {
     const layout = getHomeLayout();
@@ -446,6 +589,10 @@ export function renderSettingsPage(root, { state, router, route, rerender }) {
         ? h('div', { class: 'settings-page-lists' }, homeList, h('p', { class: 'hue-note home-note' }, t('settings.listsHint')))
         : h('p', { class: 'empty' }, t('settings.noLists')),
     );
+    return;
+  }
+  if (route.page === 'sichern') {
+    renderBackupPage(root, { state, repo, toast, rerender, section });
     return;
   }
   if (route.page === 'darstellung') {

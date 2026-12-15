@@ -5,6 +5,8 @@ export class Store {
     error: null,
     lists: [], // aktive Listen: { id, name, open, features, featureBits }
     allLists: [], // alle Listen aus Home Assistant, auch die deaktivierten (nur für die Einstellungen)
+    configListId: null, // Liste "Merker config" mit den Sicherungen der Einstellungen (in Merker unsichtbar)
+    listsSynced: false, // true, sobald Home Assistant die Listen einmal gemeldet hat
     items: {}, // entityId -> Eintraege aus Home Assistant
     loaded: {}, // entityId -> true, sobald das Abo die erste Antwort geliefert hat
     syncedAt: null, // Zeitpunkt des Stands, den die Anzeige gerade zeigt, solange er nicht live ist

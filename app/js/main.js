@@ -9,7 +9,9 @@ import { createToast } from './toast.js';
 import { h, icon } from './ui.js';
 import { renderLists } from './views/lists.js';
 import { renderList } from './views/list.js';
-import { renderSettings, renderListSettings, renderSettingsPage, settingsPageTitle } from './views/settings.js';
+import { renderSettings, renderListSettings, renderSettingsPage, settingsPageTitle, applyBackup } from './views/settings.js';
+import { configBackups, getConfigSeen, setConfigSeen, backupDate } from './backup.js';
+import { openPicker } from './picker.js';
 import { renderWeek, resetWeek, weekTitle } from './views/week.js';
 import { SearchBar, renderSearch } from './views/search.js';
 import { openNewTask } from './newtask.js';
@@ -18,7 +20,7 @@ import { parseLaunch } from './launch.js';
 import { listAsText, shareOrCopy } from './share.js';
 import { loadSnapshot, saveSnapshot, formatStamp } from './snapshot.js';
 import { APP_VERSION } from './version.js';
-import { t, translateStatic } from './i18n.js';
+import { t, lang, translateStatic } from './i18n.js';
 import { applyTheme } from './theme.js';
 import { applyCompact, getAppName } from './settings.js';
 import { watchForUpdates } from './update.js';
@@ -312,6 +314,32 @@ store.subscribe((state) => {
   lastFailed = failed;
 });
 router.start();
+// Gibt es in Home Assistant eine neuere Sicherung der Einstellungen (Liste "Merker config"), einmal fragen, ob sie übernommen werden soll.
+{
+  const stop = store.subscribe(async (state) => {
+    if (!state.listsSynced || state.status !== 'online') return;
+    stop();
+    if (!state.configListId) return;
+    let newest;
+    try {
+      newest = configBackups(await repo.configItems())[0];
+    } catch {
+      return;
+    }
+    if (!newest || newest.backup.exported <= getConfigSeen()) return;
+    const when = backupDate(newest.backup.exported, lang);
+    const answer = await openPicker(t('backup.startTitle'), (close) => [
+      h('button', { class: 'pick-row press', type: 'button', onclick: () => close('apply', false) }, h('span', { class: 'pick-name' }, t('backup.startApply')), h('span', { class: 'pick-count' }, t('settings.importFrom', { date: when }))),
+      h('button', { class: 'pick-row press', type: 'button', onclick: () => close('skip', false) }, h('span', { class: 'pick-name' }, t('backup.startSkip')), h('span', { class: 'pick-count' }, t('backup.startSkipHint'))),
+    ]);
+    // Auch Wegwischen zählt als Nein: dieselbe Sicherung fragt nicht noch einmal
+    if (answer === 'apply') applyBackup(newest.backup);
+    else setConfigSeen(newest.backup.exported);
+  });
+}
+
+// Einstellungen liegen im Browser-Speicher. Dauerhaft anfragen, damit der Browser ihn bei wenig Platz nicht von selbst räumt.
+navigator.storage?.persist?.().catch(() => {});
 
 if (launch) {
   const openLaunch = () => {
