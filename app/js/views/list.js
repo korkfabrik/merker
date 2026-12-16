@@ -10,6 +10,7 @@ import { errorText } from '../repository.js';
 import { hueStyle, getListSort, setListSort, getSwipe } from '../settings.js';
 import { pickChoice } from '../picker.js';
 import { shownIcon, iconElement } from '../listicons.js';
+import { splitLinks } from '../links.js';
 import { t } from '../i18n.js';
 
 // opts.showList: Listenfarbe als Streifen links, Listenname (mit Symbol) rechts in der zweiten Zeile (Startseite, Woche, Suche). opts.hideDescription: Beschreibung weglassen. opts.hideDue: Datum nur bei Überfälligem zeigen (Wochenansicht, der Tag steht schon darüber). opts.sorting: Griff statt Wischen und Antippen.
@@ -70,6 +71,25 @@ export function attachLongPress(row, onLongPress) {
 }
 
 // Suchwörter im Titel hervorheben (Textknoten, kein HTML aus den Daten)
+// Links, E-Mail-Adressen und Telefonnummern in der Beschreibung antippbar. Der Tipp öffnet nur den Link, nicht die Aufgabe.
+function linkedText(text) {
+  return splitLinks(text).map((part) =>
+    part.link
+      ? h(
+          'a',
+          {
+            class: 'desc-link',
+            href: part.link.href,
+            draggable: 'false',
+            ...(part.link.kind === 'url' ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+            onclick: (event) => event.stopPropagation(),
+          },
+          part.text,
+        )
+      : part.text,
+  );
+}
+
 export function highlightText(text, words) {
   const lower = text.toLocaleLowerCase();
   const marks = new Array(text.length).fill(false);
@@ -159,7 +179,7 @@ export function itemRow(item, list, ctx, now, opts = {}) {
     ? h('span', { class: 'item-list' }, list.name, shownIcon(list) ? iconElement(shownIcon(list), 'list-icon item-list-icon') : null)
     : null;
   const description = descText || progress || listMark
-    ? h('span', { class: 'item-desc' + (listMark ? ' item-desc-listed' : '') }, progress, h('span', { class: 'item-desc-text' }, descText), listMark)
+    ? h('span', { class: 'item-desc' + (listMark ? ' item-desc-listed' : '') }, progress, h('span', { class: 'item-desc-text' }, ...linkedText(descText)), listMark)
     : null;
   const handle =
     opts.sorting && !pending

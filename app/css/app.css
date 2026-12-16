@@ -232,6 +232,14 @@ body {
   text-overflow: ellipsis;
 }
 
+/* Links in der Beschreibung: antippbar, in der Akzentfarbe */
+.desc-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  -webkit-touch-callout: none;
+}
+
 .item-list {
   flex: none;
   margin-left: auto;

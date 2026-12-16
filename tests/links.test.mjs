@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { findLinks } from '../app/js/links.js';
+import { findLinks, splitLinks } from '../app/js/links.js';
 import { quickDay, quickIn, nearestQuick } from '../app/js/quickdates.js';
 import { orderLists } from '../app/js/settings.js';
 import { listAsText } from '../app/js/share.js';
@@ -47,4 +47,13 @@ assert.deepEqual(nearestQuick(qv, '2026-12-09'), { exact: 2 });
 assert.deepEqual(nearestQuick(qv, '2026-12-18'), { exact: -1, near: 3 }); // 10 Tage: 1 Woche
 assert.deepEqual(nearestQuick(qv, '2026-12-01'), { exact: -1, near: 1 }); // überfällig: Heute
 assert.deepEqual(nearestQuick(qv, '2035-01-01'), { exact: -1, near: 11 }); // weit weg: 3 Jahre
+// Fließtext mit antippbaren Teilen
+{
+  const parts = splitLinks('Siehe https://www.chefkoch.de/rezepte/123/lasagne.html, Oma 0171 2345678 oder oma@example.org');
+  assert.deepEqual(parts.map((part) => part.text), ['Siehe ', 'chefkoch.de/rezepte/123/lasag…', ', Oma ', '0171 2345678', ' oder ', 'oma@example.org']);
+  assert.deepEqual(parts.filter((part) => part.link).map((part) => part.link.href), ['https://www.chefkoch.de/rezepte/123/lasagne.html', 'tel:01712345678', 'mailto:oma@example.org']);
+  assert.deepEqual(splitLinks('Nur Text am 12.03.2026'), [{ text: 'Nur Text am 12.03.2026' }]);
+  assert.deepEqual(splitLinks(''), []);
+  assert.deepEqual(splitLinks('www.example.org').map((part) => part.link.href), ['https://www.example.org']);
+}
 console.log('links, quickdates, orderLists, share: alle Tests bestanden');

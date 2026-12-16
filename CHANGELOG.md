@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.12.0
+
+Links, E-Mail-Adressen und Telefonnummern in der Beschreibung sind jetzt auch in der Liste antippbar, lange Adressen gekürzt. Der Tipp auf einen Link öffnet nur den Link, ein Tipp daneben weiter die Aufgabe. Nach einer Wischgeste öffnet sich kein Link.
+
 ## Version 1.11.1
 
 Sicherungen in der Liste "Merker config" gehören jetzt zum angemeldeten Home-Assistant-Benutzer. Jeder sieht beim Laden nur seine eigenen und wird beim Start nur nach seinen eigenen gefragt. Sicherungen aus 1.11.0 ohne Benutzer zeigt Merker nicht mehr an, einmal neu sichern reicht.
