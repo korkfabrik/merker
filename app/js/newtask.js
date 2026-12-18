@@ -54,13 +54,17 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
         const pencil = h('button', { class: 'sub-edit press', type: 'button', 'aria-label': t('sheet.editSubtask', { text }) }, icon('edit', 20));
         pencil.addEventListener('click', () => {
           const input = h('input', { class: 'field-input sub-edit-input', type: 'text', value: text, enterkeyhint: 'done', 'aria-label': t('sheet.subtask') });
+          const before = [...line.childNodes];
           let finished = false;
-          const finish = (keep) => {
+          // Beim Verlassen per Tipp nur diese Zeile zurücksetzen: Neu zeichnen würde den Tipp auf ein anderes X oder einen Stift verschlucken
+          const finish = (keep, redraw = true) => {
             if (finished) return;
             finished = true;
             const next = input.value.trim();
             if (keep && next) subs[index] = next;
-            renderSubs();
+            if (redraw) return renderSubs();
+            before.find((node) => node.classList?.contains('new-sub-text')).textContent = subs[index];
+            line.replaceChildren(...before);
           };
           input.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
@@ -73,7 +77,7 @@ export function openNewTask({ state, store, repo, toast, initial = {}, listId = 
               finish(false);
             }
           });
-          input.addEventListener('blur', () => finish(true));
+          input.addEventListener('blur', () => finish(true, false));
           line.replaceChildren(input);
           input.focus();
           input.select();

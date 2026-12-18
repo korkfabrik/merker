@@ -61,6 +61,16 @@ const calls = async () => (await fetch(`${BASE}/__mock/calls`)).json();
     await page.waitForFunction(() => document.querySelectorAll('.new-sub').length === 3);
     ok('X entfernt die Unteraufgabe');
 
+    // Während eine Unteraufgabe bearbeitet wird, wirkt ein Tipp auf das X einer anderen sofort
+    await page.fill('.sheet .check-add-input', 'E');
+    await page.keyboard.press('Enter');
+    await page.locator('.new-sub', { hasText: 'A' }).locator('.sub-edit').first().click();
+    await page.waitForSelector('.sub-edit-input');
+    await page.locator('button[aria-label="Entfernen: E"]').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('.new-sub-text')].map((e) => e.textContent).join() === 'C,A,B');
+    assert.equal(await page.locator('.sub-edit-input').count(), 0);
+    ok('X wirkt auch, während eine andere Unteraufgabe bearbeitet wird');
+
     const n = (await calls()).length;
     await page.locator('.sheet button[type=submit]').click();
     let add;

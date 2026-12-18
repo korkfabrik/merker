@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.12.1
+
+Bei "Neue Aufgabe" ging ein Tipp auf das X einer Unteraufgabe verloren, solange eine andere gerade mit dem Stift bearbeitet wurde. Ohne Verbindung zeigte die Seite "Sichern" fälschlich "Liste anlegen" oder "Noch keine Sicherung". Jetzt steht dort nur "Nur mit Verbindung".
+
 ## Version 1.12.0
 
 Links, E-Mail-Adressen und Telefonnummern in der Beschreibung sind jetzt auch in der Liste antippbar, lange Adressen gekürzt. Der Tipp auf einen Link öffnet nur den Link, ein Tipp daneben weiter die Aufgabe. Nach einer Wischgeste öffnet sich kein Link.

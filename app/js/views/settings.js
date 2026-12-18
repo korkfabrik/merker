@@ -481,7 +481,10 @@ function renderBackupPage(root, { state, repo, toast, rerender, section }) {
     rerender();
   };
   let haRows;
-  if (state.configListId) {
+  if (!online) {
+    // Ohne Verbindung ist unbekannt, ob es die Liste gibt und was darin steht
+    haRows = [menuRow({ iconName: 'download', title: t('settings.backupNow'), summary: t('settings.backupOffline'), action: true, onclick: () => toast.show(t('settings.backupOffline')) })];
+  } else if (state.configListId) {
     const lastSummary = h('span', { class: 'menu-summary' }, '…');
     const saveRow = menuRow({ iconName: 'download', title: t('settings.backupNow'), summary: ' ', action: true, onclick: () => saveToHa().catch(fail) });
     saveRow.querySelector('.menu-summary').replaceWith(lastSummary);
@@ -523,17 +526,16 @@ function renderBackupPage(root, { state, repo, toast, rerender, section }) {
         lastSummary.textContent = newest ? t('settings.backupLast', { date: backupDate(newest.backup.exported) }) : t('settings.backupNone');
       })
       .catch(() => {
-        lastSummary.textContent = online ? '' : t('settings.backupOffline');
+        lastSummary.textContent = '';
       });
   } else {
     haRows = [
       menuRow({
         iconName: 'plus',
         title: t('settings.backupCreate'),
-        summary: online ? t('settings.backupCreateHint') : t('settings.backupOffline'),
+        summary: t('settings.backupCreateHint'),
         action: true,
         onclick: async () => {
-          if (!online) return;
           try {
             await repo.createConfigList();
             await saveToHa();

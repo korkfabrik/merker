@@ -146,6 +146,18 @@ const readMine = (page) => page.evaluate((keys) => Object.fromEntries(keys.map((
     assert.deepEqual(both.map((item) => JSON.parse(item.description).user.name).sort(), ['Anna', 'Test']);
     ok('Jeder HA-Benutzer hat seine eigenen Sicherungen');
 
+    // 8. Ohne Verbindung: kein "Liste anlegen" und kein "Noch keine Sicherung", nur der Hinweis
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForSelector('.list-tile');
+    await page.evaluate(() => { location.hash = '#/einstellungen/sichern'; });
+    await page.waitForSelector('.menu-row');
+    const offlineTitles = await page.locator('.menu-title').allInnerTexts();
+    assert.deepEqual(offlineTitles, ['Jetzt sichern', 'Datei speichern', 'Datei laden']);
+    assert.equal(await page.locator('.menu-row', { hasText: 'Jetzt sichern' }).locator('.menu-summary').innerText(), 'Nur mit Verbindung');
+    await context.setOffline(false);
+    ok('Ohne Verbindung nur der Hinweis');
+
     assert.deepEqual(errors, []);
   } catch (err) {
     console.error('FEHLER', err);
