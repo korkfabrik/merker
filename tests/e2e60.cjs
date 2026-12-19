@@ -123,6 +123,20 @@ const readMine = (page) => page.evaluate((keys) => Object.fromEntries(keys.map((
     assert.equal(await page.locator('.pick-row').count(), 0);
     ok('Abgelehnte und eigene Sicherungen fragen nicht erneut');
 
+    // 6b. Start über den Kurzbefehl "Neue Aufgabe": die Abfrage wartet, bis der Dialog zu ist
+    const fourth = await (await browser.newContext({ locale: 'de-DE', viewport: { width: 390, height: 900 } })).newPage();
+    fourth.on('pageerror', (e) => errors.push(e.message));
+    await fourth.goto(APP);
+    await fourth.waitForSelector('.pick-row');
+    await fourth.goto(`${APP}?neu=1`);
+    await fourth.waitForSelector('#new-title');
+    await fourth.fill('#new-title', 'Entwurf');
+    await fourth.waitForTimeout(2000);
+    assert.equal(await fourth.locator('.pick-row').count(), 0, 'Abfrage fährt in den offenen Dialog');
+    await fourth.keyboard.press('Escape');
+    await fourth.waitForSelector('.pick-row:has(.pick-name:text-is("Übernehmen"))');
+    ok('Abfrage wartet, bis "Neue Aufgabe" geschlossen ist');
+
     // 7. Anderer HA-Benutzer: sieht die Sicherung nicht, wird beim Start nicht gefragt und sichert getrennt
     const items = await (await fetch(`${BASE}/__mock/items?entity=todo.merker_config`)).json();
     assert.match(items[0].summary, /^Einstellungen von Test, \d{2}\.\d{2}\.\d{4}/);

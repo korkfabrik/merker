@@ -314,6 +314,20 @@ store.subscribe((state) => {
   lastFailed = failed;
 });
 router.start();
+// Wartet, bis kein Dialog und kein Auswahlfenster mehr offen ist
+function noOpenDialog() {
+  const free = () => !document.querySelector('.sheet-root');
+  return new Promise((resolve) => {
+    if (free()) return resolve();
+    const watch = new MutationObserver(() => {
+      if (!free()) return;
+      watch.disconnect();
+      resolve();
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+  });
+}
+
 // Gibt es in Home Assistant eine neuere Sicherung der Einstellungen (Liste "Merker config"), einmal fragen, ob sie übernommen werden soll.
 {
   const stop = store.subscribe(async (state) => {
@@ -331,6 +345,8 @@ router.start();
       return;
     }
     if (!newest || newest.backup.exported <= getConfigSeen(user.id)) return;
+    // Nicht in einen offenen Dialog fahren (zum Beispiel "Neue Aufgabe" über den Kurzbefehl): Übernehmen startet neu, Getipptes wäre weg
+    await noOpenDialog();
     const when = backupDate(newest.backup.exported, lang);
     const answer = await openPicker(t('backup.startTitle'), (close) => [
       h('button', { class: 'pick-row press', type: 'button', onclick: () => close('apply', false) }, h('span', { class: 'pick-name' }, t('backup.startApply')), h('span', { class: 'pick-count' }, t('settings.importFrom', { date: when }))),

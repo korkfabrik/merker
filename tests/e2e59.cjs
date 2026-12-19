@@ -100,6 +100,25 @@ const calls = async () => (await fetch(`${BASE}/__mock/calls`)).json();
     await page.waitForSelector('.check-text:text-is("F")');
     ok('Bearbeiten: nach Enter gleich die nächste Unteraufgabe tippen');
 
+    // 4c. Beim Bearbeiten: Stift offen, dann Tipp auf eine andere Unteraufgabe. Der Tipp wirkt, die Änderung bleibt.
+    await page.waitForTimeout(400);
+    await page.locator('.sub-swipe', { hasText: 'C' }).first().locator('.sub-edit').click();
+    await page.waitForSelector('.sub-edit-input');
+    await page.fill('.sub-edit-input', 'C neu');
+    await page.locator('.check-row', { hasText: 'A' }).click();
+    await page.waitForFunction(() => document.querySelector('.check-row.is-checked')?.textContent.includes('A'));
+    assert.equal(await page.locator('.sub-edit-input').count(), 0);
+    await page.waitForSelector('.check-text:text-is("C neu")');
+    let stored = '';
+    for (let i = 0; i < 50; i++) {
+      stored = (await (await fetch(`${BASE}/__mock/items?entity=todo.einkaufsliste`)).json()).find((item) => item.summary === 'Umzug')?.description ?? '';
+      if (stored.includes('C neu') && stored.includes('- [x] A')) break;
+      await page.waitForTimeout(100);
+    }
+    assert.match(stored, /- \[ \] C neu/);
+    assert.match(stored, /- \[x\] A/);
+    ok('Bearbeiten: Tipp auf andere Unteraufgabe wirkt, während eine per Stift offen ist');
+
     // 5. Einkaufsansicht im breiten Fenster: Kacheln bleiben etwa so groß wie auf dem Handy
     await page.keyboard.press('Escape');
     await page.waitForSelector('.sheet', { state: 'detached' });

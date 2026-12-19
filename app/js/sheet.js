@@ -136,10 +136,11 @@ export class ItemSheet {
         )
       : null;
     // Neue Unteraufgaben sofort speichern, zusammen mit dem freien Text, wie er gerade im Textfeld steht.
-    const persistDescription = (next) => {
+    // redraw = false: die Anzeige ist schon passend geändert (zum Beispiel eine Zeile nach dem Bearbeiten), nicht alles neu zeichnen
+    const persistDescription = (next, redraw = true) => {
       const previous = body;
       body = joinChecklist(description.value, splitChecklist(next).checklist);
-      renderChecklist();
+      if (redraw) renderChecklist();
       const stored = withStoredRecurrence(body).trim() || null;
       this.repo.updateItem(list.id, item.uid, { description: stored }).then(
         () => (item = { ...item, description: stored }),
@@ -203,13 +204,25 @@ export class ItemSheet {
         const pencil = h('button', { class: 'sub-edit press', type: 'button', 'aria-label': t('sheet.editSubtask', { text: entry.text }) }, icon('edit', 20));
         pencil.addEventListener('click', () => {
           const input = h('input', { class: 'field-input sub-edit-input', type: 'text', value: entry.text, enterkeyhint: 'done', 'aria-label': t('sheet.subtask') });
+          const before = [...line.childNodes];
           let finished = false;
-          const finish = (save) => {
+          // Beim Verlassen per Tipp nur diese Zeile zurücksetzen: Neu zeichnen würde den Tipp auf eine andere Unteraufgabe verschlucken
+          const finish = (save, redraw = true) => {
             if (finished) return;
             finished = true;
             const text = input.value.trim();
-            if (save && text && text !== entry.text) persistDescription(setChecklistText(body, entry.index, text));
-            else renderChecklist();
+            const changed = save && text && text !== entry.text;
+            if (redraw) {
+              if (changed) persistDescription(setChecklistText(body, entry.index, text));
+              else renderChecklist();
+              return;
+            }
+            if (changed) {
+              persistDescription(setChecklistText(body, entry.index, text), false);
+              entry.text = text;
+              button.querySelector('.check-text').textContent = text;
+            }
+            line.replaceChildren(...before);
           };
           input.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
@@ -221,7 +234,7 @@ export class ItemSheet {
               finish(false);
             }
           });
-          input.addEventListener('blur', () => finish(true));
+          input.addEventListener('blur', () => finish(true, false));
           line.replaceChildren(input);
           input.focus();
           input.select();

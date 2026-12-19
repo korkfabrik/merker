@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.12.2
+
+Beim Bearbeiten einer Aufgabe ging ein Tipp auf eine andere Unteraufgabe verloren, solange eine per Stift offen war. Jetzt wirkt der Tipp sofort und die Änderung bleibt. Die Abfrage zu gesicherten Einstellungen beim Start wartet, bis ein offener Dialog geschlossen ist, damit nichts Getipptes verloren geht.
+
 ## Version 1.12.1
 
 Bei "Neue Aufgabe" ging ein Tipp auf das X einer Unteraufgabe verloren, solange eine andere gerade mit dem Stift bearbeitet wurde. Ohne Verbindung zeigte die Seite "Sichern" fälschlich "Liste anlegen" oder "Noch keine Sicherung". Jetzt steht dort nur "Nur mit Verbindung".
