@@ -109,9 +109,10 @@ export const canMove = (state, list) => list.features.remove && moveTargets(stat
 
 // Fragt die Ziel-Liste, legt den Eintrag dort neu an und löscht ihn in der alten Liste.
 // Erledigte Einträge kommen offen an. Bricht man ab, schlägt das Versprechen fehl (Wischzeile federt zurück).
-export async function moveWithUndo({ repo, toast, store }, list, item) {
+// Mit Ziel (Ziehen in der Ansicht "Nebeneinander") ohne Auswahl.
+export async function moveWithUndo({ repo, toast, store }, list, item, chosen = null) {
   const targets = moveTargets(store.get(), list);
-  const target = await pickList(targets, t('picker.moveTitle'));
+  const target = chosen ? targets.find((entry) => entry.id === chosen.id) : await pickList(targets, t('picker.moveTitle'));
   if (!target) throw new Error('abgebrochen');
   // Kann die Ziel-Liste Datum, Uhrzeit oder Beschreibung nicht speichern, gingen sie verloren: dann gar nicht verschieben.
   const blocked = moveBlockedText(moveLosses(item, target.features), target.name);

@@ -94,6 +94,9 @@ export function renderLists(root, ctx) {
     );
   });
   const openTotal = filteredEntries(state, 'open', now).length;
+  if (ctx.wide) {
+    renderDash(root, ctx, now, loading);
+  } else {
   root.append(h('div', { class: 'filter-row', role: 'group', 'aria-label': t('home.filterLabel') }, h('span', { class: 'filter-seg' }, chips), h('span', { class: 'open-total', 'aria-label': t('common.openCount', { n: openTotal }) }, t('common.openCount', { n: openTotal }))));
   const heading = activeFilter ? FILTERS.find(([key]) => key === activeFilter)[2] : t('home.due');
   root.append(h('h2', { class: 'section-title' }, due.length ? `${heading} (${due.length})` : heading));
@@ -117,6 +120,7 @@ export function renderLists(root, ctx) {
     }
   } else {
     root.append(emptyState(loading ? t('list.itemsLoading') : activeFilter ? t('home.filterEmpty') : t('home.nothingDue')));
+  }
   }
 
   const layout = getHomeLayout();
@@ -164,4 +168,30 @@ export function renderLists(root, ctx) {
     ),
   );
   root.append(h('h2', { class: 'section-title' }, t('home.lists')), h('ul', { class: 'plain-list tiles' }, tiles));
+}
+
+// Große Displays: Überfällig, Heute und die nächsten sieben Tage als drei Spalten nebeneinander.
+function renderDash(root, ctx, now, loading) {
+  const today = filteredEntries(ctx.state, 'today', now).filter(({ item }) => !isOverdue(item, now));
+  const columns = [
+    ['overdue', t('home.filter.overdue'), filteredEntries(ctx.state, 'overdue', now)],
+    ['today', t('due.today'), today],
+    ['week', t('home.next7'), filteredEntries(ctx.state, 'week', now).filter(({ item }) => !isOverdue(item, now) && !isDueToday(item, now))],
+  ];
+  root.append(
+    h(
+      'div',
+      { class: 'dash' },
+      columns.map(([key, label, entries]) =>
+        h(
+          'section',
+          { class: `dash-col dash-${key}`, 'data-col': key },
+          h('h2', { class: 'dash-head' }, h('span', {}, label), h('span', { class: 'dash-count' }, String(entries.length))),
+          entries.length
+            ? h('ul', { class: 'plain-list items' }, entries.map(({ list, item }) => itemRow(item, list, ctx, now, { showList: true, hideDue: key === 'today' })))
+            : h('p', { class: 'dash-empty' }, loading ? t('list.itemsLoading') : t('home.dashEmpty')),
+        ),
+      ),
+    ),
+  );
 }

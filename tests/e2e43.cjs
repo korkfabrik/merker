@@ -40,7 +40,7 @@ const ok = (name) => console.log('OK  ', name);
   // 1. Kreis im Kopf vor dem Listennamen, Speichern rechts, kein Erledigt-Knopf unten
   await open('Brot');
   assert.equal(await page.locator('.sheet-head-edit > :first-child').getAttribute('class'), 'sheet-check press');
-  assert.equal(await page.locator('.sheet-head-edit > :last-child').getAttribute('type'), 'submit');
+  assert.equal(await page.locator('.sheet-head-edit > :visible').last().getAttribute('type'), 'submit');
   assert.equal(await circle().getAttribute('aria-pressed'), 'false');
   assert.equal(await page.locator('.sheet-actions button[aria-label="Wieder öffnen"], .sheet-actions button[aria-label="Erledigt"]').count(), 0);
   ok('Abhak-Kreis links vor dem Listennamen, Speichern rechts');

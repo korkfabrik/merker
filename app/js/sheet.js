@@ -12,6 +12,7 @@ import { errorText } from './repository.js';
 import { hueStyle, getSubDoneLast } from './settings.js';
 import { completeWithUndo, deleteWithUndo, moveWithUndo, canMove, duplicateWithUndo } from './actions.js';
 import { t } from './i18n.js';
+import { isWide, wideQuery } from './sidebar.js';
 
 export class ItemSheet {
   #root = null;
@@ -32,6 +33,7 @@ export class ItemSheet {
     this.router = router;
     this.repo = repo;
     this.toast = toast;
+    wideQuery.addEventListener('change', () => this.#root?.classList.toggle('side', isWide()));
   }
 
   sync(route, state) {
@@ -83,6 +85,8 @@ export class ItemSheet {
   }
 
   #open(list, item, key) {
+    // Auf großen Displays steht der Dialog als Spalte rechts. Wechselt man von Aufgabe zu Aufgabe, ohne neues Hereinschieben.
+    const switching = Boolean(this.#root) && isWide();
     this.#close();
     this.#key = key;
     this.#missingKey = null;
@@ -319,7 +323,7 @@ export class ItemSheet {
         'div',
         { class: 'sheet-band', style: hueStyle(list.id) },
         h('div', { class: 'sheet-handle' }),
-        h('div', { class: 'sheet-head sheet-head-edit' }, done, h('span', { class: 'sheet-band-name' }, list.name), save),
+        h('div', { class: 'sheet-head sheet-head-edit' }, done, h('span', { class: 'sheet-band-name' }, list.name), save, h('button', { class: 'icon-btn sheet-close', type: 'button', 'aria-label': t('common.close'), onclick: () => this.#leave() }, icon('close', 22))),
       ),
       // Gleiche Reihenfolge wie bei einer neuen Aufgabe: Titel, Fälligkeit, Unteraufgaben, Beschreibung
       h('div', { class: 'field' }, h('div', { class: 'label-row' }, h('label', { class: 'field-label', for: 'sheet-title' }, t('item.title')), prio), title),
@@ -352,7 +356,7 @@ export class ItemSheet {
     });
 
     const scrim = h('div', { class: 'sheet-scrim', onclick: () => this.#leave() });
-    this.#root = h('div', { class: 'sheet-root' }, scrim, form);
+    this.#root = h('div', { class: 'sheet-root item-sheet' + (isWide() ? ' side' : '') + (switching ? ' open instant' : '') }, scrim, form);
     tabThroughFields(form, () => [title, due, addInput, description]);
     keepKeyboard(form);
     document.body.append(this.#root);

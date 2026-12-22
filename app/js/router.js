@@ -22,6 +22,7 @@ export function parseRoute(hash) {
   if (parts[0] === 'suche' && parts[1]) return { name: 'search', id: parts[1], uid: null, path: searchPath(parts[1]) };
   if (parts[0] === 'suche') return { name: 'search', id: null, uid: null, path: '/suche' };
   if (parts[0] === 'woche') return { name: 'week', id: null, uid: null, path: '/woche' };
+  if (parts[0] === 'nebeneinander') return { name: 'board', id: null, uid: null, path: '/nebeneinander' };
   // Unterseiten der Einstellungen haben kurze Namen, Listen-IDs enthalten immer einen Punkt (todo.…)
   if (parts[0] === 'einstellungen' && parts[1] && !parts[1].includes('.')) return { name: 'settingsPage', page: parts[1], id: null, uid: null, path: `/einstellungen/${parts[1]}` };
   if (parts[0] === 'einstellungen' && parts[1]) return { name: 'listSettings', id: parts[1], uid: null, path: `/einstellungen/${encodeURIComponent(parts[1])}` };
@@ -58,8 +59,14 @@ export class Router {
   }
 
   go(path) {
-    const depth = (history.state?.n ?? 0) + 1;
-    history.pushState({ n: depth }, '', `#${path}`);
+    // Von einer offenen Aufgabe direkt zur nächsten (Detail rechts auf großen Displays): ersetzen statt neuer Eintrag,
+    // sonst führt Schließen zur vorigen Aufgabe zurück.
+    if (this.current.name === 'item' && parseRoute(`#${path}`).name === 'item') {
+      history.replaceState(history.state, '', `#${path}`);
+    } else {
+      const depth = (history.state?.n ?? 0) + 1;
+      history.pushState({ n: depth }, '', `#${path}`);
+    }
     this.current = parseRoute(location.hash);
     this.#onChange(this.current);
   }

@@ -25,6 +25,7 @@ Merker is a small web app (PWA) that runs directly on your Home Assistant server
 - **Shopping view:** mark a list as a shopping list and get large tiles with pictures, sorted by aisle. Recently bought items are one tap away. Your own pictures and aisles sync across devices of the same Home Assistant user.
 - **Offline:** shows the last known state without a connection and queues your changes until Home Assistant is back.
 - **Android integration:** share text or links from any app into a new task, app shortcuts for "New task" and the shopping list, share a list as text.
+- **Large screens:** on a tablet in landscape or in a desktop browser, a sidebar lists Home, Week, Search and all lists. Home shows overdue, today and the next 7 days as three columns. An opened task stays in a column on the right, so you can click through the list. "Side by side" shows all lists as columns with a field to add tasks, drag a task with the mouse to move it to another list.
 - **List icons:** optionally the list's icon from Home Assistant in the list color instead of the colored dot, also in front of the list name at the top of the list. Pick one of 44 icons in Merker (saved in Home Assistant), any other icon set in Home Assistant is shown too.
 - **More:** search across all lists or inside one list (magnifier at the top or pull down), drag to reorder, list colors, pin, hide or disable lists (the gear inside a list opens its settings), create new local lists with color, icon and shopping view in one step, paste several lines to create several tasks, links and phone numbers as buttons in the dialog and tappable in the list, light and dark mode, accent colors, back up and restore settings (as a file or in the list “Merker config” in Home Assistant, separately per user, a new device offers to apply them at startup), compact view, keyboard shortcuts on desktop (`/` search, `n` new task).
 - **Languages:** English and German.
@@ -93,7 +94,7 @@ npm run screenshots           # screenshots for this README
 - `scripts/`: set the version, build a zip, screenshots
 - `ha/`: update script for Home Assistant
 - `CHANGELOG.md`: all versions (German)
-- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 55 browser tests with more than 200 checks against a mock Home Assistant server.
+- `CLAUDE.md`: rules and decisions for working on Merker with Claude Code. Merker is developed with AI assistance. It has had more than 60 releases so far, is used every day by its author and is covered by 56 browser tests with more than 200 checks against a mock Home Assistant server.
 
 ## License
 

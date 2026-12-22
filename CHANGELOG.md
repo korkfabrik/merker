@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.13.0
+
+Neue Ansicht für große Displays ab 900 Pixel Breite, also iPad quer oder Browser am PC. Links steht eine Seitenleiste mit Start, Woche, Suche, Nebeneinander und allen Listen. Die Startseite zeigt Überfällig, Heute und die nächsten 7 Tage als Spalten, eine geöffnete Aufgabe steht rechts als Spalte. "Nebeneinander" zeigt alle Listen als Spalten zum schnellen Hinzufügen und Verschieben per Ziehen mit der Maus.
+
 ## Version 1.12.2
 
 Beim Bearbeiten einer Aufgabe ging ein Tipp auf eine andere Unteraufgabe verloren, solange eine per Stift offen war. Jetzt wirkt der Tipp sofort und die Änderung bleibt. Die Abfrage zu gesicherten Einstellungen beim Start wartet, bis ein offener Dialog geschlossen ist, damit nichts Getipptes verloren geht.

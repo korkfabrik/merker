@@ -3744,3 +3744,411 @@ mark.hit {
 .page-note {
   margin: -6px 32px 6px;
 }
+
+/* Große Displays (iPad quer, PC): Seitenleiste links, Aufgabe als Spalte rechts, Startseite in Spalten, "Nebeneinander" */
+.sidebar,
+.sheet-close {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --side-w: 260px;
+    --panel-w: 400px;
+  }
+
+  body {
+    display: flex;
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: none;
+    width: var(--side-w);
+    height: 100dvh;
+    overflow-y: auto;
+    padding: calc(16px + env(safe-area-inset-top)) 12px 12px;
+    background: var(--surface);
+    border-right: 1px solid var(--outline);
+  }
+
+  .side-brand {
+    padding: 6px 12px 14px;
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .side-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: transparent;
+    color: var(--on-surface);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .side-nav:hover {
+    background: var(--surface-high);
+  }
+
+  .side-nav[aria-current='page'] {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-weight: 600;
+  }
+
+  .side-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .side-dot {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin: 0 5px;
+    border-radius: 50%;
+    background: hsl(var(--lh, 215) 65% 50%);
+  }
+
+  .side-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .side-count {
+    font-size: 13px;
+    color: var(--on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .side-nav[aria-current='page'] .side-count {
+    color: inherit;
+  }
+
+  .side-badge {
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--error-container);
+    color: var(--on-error-container);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .side-section {
+    padding: 18px 12px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+
+  .side-lists {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .side-new {
+    color: var(--on-surface-variant);
+  }
+
+  #app {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    box-shadow: none;
+    transition: margin-right 0.3s var(--standard);
+  }
+
+  .fab {
+    right: 24px;
+  }
+
+  .snackbar {
+    left: calc(var(--side-w) + 24px);
+    right: 24px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* Aufgabe offen: Spalte rechts, die Liste bleibt daneben bedienbar */
+  body:has(.sheet-root.side) #app {
+    margin-right: var(--panel-w);
+  }
+
+  body:has(.sheet-root.side) .fab {
+    right: calc(var(--panel-w) + 24px);
+  }
+
+  body:has(.sheet-root.side) .snackbar {
+    right: calc(var(--panel-w) + 24px);
+  }
+
+  .sheet-root.side {
+    left: auto;
+    width: var(--panel-w);
+    z-index: 15;
+    justify-content: stretch;
+    align-items: stretch;
+  }
+
+  .sheet-root.side .sheet-scrim {
+    display: none;
+  }
+
+  .sheet-root.side .sheet {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    align-content: start;
+    border-radius: 0;
+    border-left: 1px solid var(--outline);
+    padding-top: calc(8px + env(safe-area-inset-top));
+    opacity: 1;
+    transform: translateX(100%);
+    transition: transform 0.3s var(--standard);
+  }
+
+  .sheet-root.side.open .sheet {
+    transform: none;
+  }
+
+  .sheet-root.side.instant .sheet {
+    transition: none;
+  }
+
+  .sheet-root.side .sheet-handle {
+    visibility: hidden;
+  }
+
+  .sheet-root.side .sheet-close {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-card);
+  }
+
+  /* Bei offener Spalte rechts bleibt die Meldung unten, oben nur bei einem Fenster in der Mitte */
+  body:has(.sheet-root.side.open):not(:has(.sheet-root:not(.side))) #snackbar.snackbar {
+    top: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .swipe.tappable .item.item-open {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  /* Startseite: drei Spalten */
+  .dash {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 4px 16px 0;
+    align-items: start;
+  }
+
+  .dash-col {
+    min-width: 0;
+    padding: 8px 6px 6px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .dash-col .item {
+    background: var(--bg);
+    border-radius: var(--radius-card);
+    margin-bottom: 6px;
+  }
+
+
+  .dash-col .items {
+    padding: 0;
+  }
+
+  .dash-head {
+    display: flex;
+    justify-content: space-between;
+    margin: 2px 8px 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .dash-overdue .dash-head {
+    color: var(--error);
+  }
+
+  .dash-count {
+    color: var(--on-surface-variant);
+    font-weight: 600;
+  }
+
+  .dash-empty,
+  .board-empty {
+    margin: 4px 10px 10px;
+    font-size: 14px;
+    color: var(--on-surface-variant);
+  }
+
+  #content[data-view='lists'] .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
+
+/* "Nebeneinander": Listen als Spalten (auch schmal nutzbar, dann waagerecht wischen) */
+.board {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 4px 16px 16px;
+  overflow-x: auto;
+}
+
+.board-col {
+  flex: 1 0 min(300px, 85vw);
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-card);
+  background: hsl(var(--lh, 215) 45% 93%);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color 0.15s var(--standard);
+}
+
+.board-col.board-drop {
+  outline-color: hsl(var(--lh, 215) 65% 50%);
+}
+
+.board-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: hsl(var(--lh, 215) 55% 28%);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.board-head .side-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: hsl(var(--lh, 215) 65% 50%);
+}
+
+.board-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.board-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+
+.board-items {
+  padding: 0;
+}
+
+.board-col .item {
+  background: var(--bg);
+  border-radius: var(--radius-card);
+  margin-bottom: 6px;
+}
+
+@media (min-width: 900px) {
+  .board-col .swipe.tappable .item.item-open {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+}
+
+.board-dragging {
+  opacity: 0.4;
+}
+
+.board-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--outline);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 15px;
+}
+
+.board-input:focus {
+  outline: none;
+  border-style: solid;
+  border-color: hsl(var(--lh, 215) 65% 50%);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme='light'])) .board-col {
+    background: hsl(var(--lh, 215) 22% 17%);
+  }
+  :where(:root:not([data-theme='light'])) .board-head {
+    color: hsl(var(--lh, 215) 70% 80%);
+  }
+  :where(:root:not([data-theme='light'])) .side-dot,
+  :where(:root:not([data-theme='light'])) .board-head .side-dot {
+    background: hsl(var(--lh, 215) 65% 62%);
+  }
+}
+
+:where(:root[data-theme='dark']) .board-col {
+  background: hsl(var(--lh, 215) 22% 17%);
+}
+
+:where(:root[data-theme='dark']) .board-head {
+  color: hsl(var(--lh, 215) 70% 80%);
+}
+
+:where(:root[data-theme='dark']) .side-dot,
+:where(:root[data-theme='dark']) .board-head .side-dot {
+  background: hsl(var(--lh, 215) 65% 62%);
+}

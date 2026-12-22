@@ -26,6 +26,8 @@ import { applyCompact, getAppName } from './settings.js';
 import { watchForUpdates } from './update.js';
 import { isShoppingList, hueStyle } from './settings.js';
 import { shownIcon, iconElement } from './listicons.js';
+import { renderSidebar, isWide, wideQuery } from './sidebar.js';
+import { renderBoard } from './views/board.js';
 import { ShoppingBar, renderShopping, addShoppingItem, keepAwake } from './views/shopping.js';
 
 applyTheme();
@@ -65,6 +67,8 @@ searchButton.append(icon('search', 24));
 weekButton.append(icon('calendar', 24));
 sortButton.append(icon('sort', 24));
 shareButton.append(icon('share', 24));
+const sidebar = $('#sidebar');
+wideQuery.addEventListener('change', () => render());
 const title = $('#view-title');
 const topSlot = $('#top-slot');
 const bottomSlot = $('#bottom-slot');
@@ -104,6 +108,7 @@ function titleFor(route, state) {
   if (route.name === 'search' && route.id) return state.lists.find((list) => list.id === route.id)?.name ?? t('title.search');
   if (route.name === 'search') return t('title.search');
   if (route.name === 'week') return weekTitle();
+  if (route.name === 'board') return t('side.board');
   return getAppName();
 }
 
@@ -132,7 +137,7 @@ function renderNow() {
   const state = store.get();
   // Der Bearbeiten-Dialog liegt über der Liste, darunter bleibt die Liste sichtbar.
   // Kam man von der Startseite, der Suche oder der Woche, bleibt diese darunter sichtbar.
-  const keepBase = route.name === 'item' && ['lists', 'search', 'week'].includes(lastBase?.name);
+  const keepBase = route.name === 'item' && ['lists', 'search', 'week', 'board'].includes(lastBase?.name);
   const view = route.name !== 'item' ? route : keepBase ? lastBase : { ...route, name: 'list', path: listPath(route.id) };
   lastBase = view;
 
@@ -159,8 +164,11 @@ function renderNow() {
     title.prepend(mark);
   }
   document.title = view.name === 'lists' ? getAppName() : `${title.textContent} · ${getAppName()}`;
-  backButton.hidden = parentPath(route) === null;
-  weekButton.hidden = view.name !== 'lists';
+  const wide = isWide();
+  // Große Displays: Start, Woche und Listen stehen in der Seitenleiste, die Aufgabe hat rechts ihr eigenes Schließen.
+  backButton.hidden = parentPath(route) === null || (wide && (['list', 'item', 'week', 'board'].includes(route.name) || (route.name === 'search' && !route.id)));
+  weekButton.hidden = view.name !== 'lists' || wide;
+  renderSidebar(sidebar, { state, store, repo, toast, router, route });
   if (view.name === 'lists') resetWeek();
   const viewList = view.name === 'list' ? state.lists.find((list) => list.id === view.id) : null;
   const shopping = Boolean(viewList && isShoppingList(viewList.id) && !classicView.has(viewList.id));
@@ -198,14 +206,20 @@ function renderNow() {
   );
 
   const previousScroll = sameView ? content.scrollTop : (scrollPositions.get(view.path) ?? 0);
+  // Fokus in einem Feld der Ansicht (z. B. Hinzufügen in "Nebeneinander") nach dem Neuzeichnen zurückgeben
+  const refocus = document.activeElement?.closest?.('#content [data-refocus]')?.dataset.refocus ?? null;
   content.replaceChildren();
-  const ctx = { rerender: render, state, store, route: view, router, repo, toast, doneOpen, sortMode, dueExpanded, scroller: content, shopAdd };
+  content.dataset.view = view.name;
+  const openUid = route.name === 'item' ? route.uid : null;
+  const ctx = { rerender: render, state, store, route: view, router, repo, toast, doneOpen, sortMode, dueExpanded, scroller: content, shopAdd, wide, refocus, openUid };
   if (view.name === 'list') {
     touchRecentList(view.id);
     if (shopping) renderShopping(content, ctx, viewList, shoppingBar.query);
     else renderList(content, ctx);
   } else if (view.name === 'week') {
     renderWeek(content, ctx);
+  } else if (view.name === 'board') {
+    renderBoard(content, ctx);
   } else if (view.name === 'search') {
     renderSearch(content, ctx, searchBar.query);
   } else if (view.name === 'settings') {

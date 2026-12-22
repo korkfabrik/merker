@@ -140,7 +140,7 @@ export function itemRow(item, list, ctx, now, opts = {}) {
   const overdue = isOverdue(item, now);
   const pending = isTemporaryUid(item.uid);
   const queued = (ctx.state?.queuedUids ?? []).includes(item.uid);
-  const classes = ['item', opts.showList && 'item-listed', isPrio(item.summary) && 'item-prio', overdue && 'item-overdue', done && 'item-done', pending && 'item-pending', queued && 'item-queued']
+  const classes = ['item', opts.showList && 'item-listed', isPrio(item.summary) && 'item-prio', overdue && 'item-overdue', done && 'item-done', pending && 'item-pending', queued && 'item-queued', ctx.openUid === item.uid && 'item-open']
     .filter(Boolean)
     .join(' ');
   // Datum antippen: neues Datum wählen (wie langes Drücken)
