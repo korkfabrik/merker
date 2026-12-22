@@ -3754,7 +3754,7 @@ mark.hit {
 @media (min-width: 900px) {
   :root {
     --side-w: 260px;
-    --panel-w: 400px;
+    --panel-w: clamp(340px, 34vw, 420px);
   }
 
   body {
@@ -3924,7 +3924,7 @@ mark.hit {
     align-content: start;
     border-radius: 0;
     border-left: 1px solid var(--outline);
-    padding-top: calc(8px + env(safe-area-inset-top));
+    padding-top: 8px;
     opacity: 1;
     transform: translateX(100%);
     transition: transform 0.3s var(--standard);
@@ -3938,8 +3938,16 @@ mark.hit {
     transition: none;
   }
 
+  /* Kopf der Spalte: eckig und so hoch wie die Kopfzeile daneben */
+  .sheet-root.side .sheet-band {
+    border-radius: 0;
+    min-height: calc(64px + env(safe-area-inset-top));
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px 20px;
+    align-content: center;
+  }
+
   .sheet-root.side .sheet-handle {
-    visibility: hidden;
+    display: none;
   }
 
   .sheet-root.side .sheet-close {
@@ -3955,15 +3963,20 @@ mark.hit {
     bottom: calc(24px + env(safe-area-inset-bottom));
   }
 
+  body:has(#fab:not([hidden])):has(.sheet-root.side.open):not(:has(.sheet-root:not(.side))) #snackbar.snackbar {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
   .swipe.tappable .item.item-open {
     background: var(--primary-container);
     color: var(--on-primary-container);
   }
 
   /* Startseite: drei Spalten */
+  /* Spalten nicht schmaler als 260px, sonst brechen Titel um. Schmaler Bereich: Spalten rutschen untereinander. */
   .dash {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 14px;
     margin: 4px 16px 0;
     align-items: start;

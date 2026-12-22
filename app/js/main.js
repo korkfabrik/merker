@@ -166,7 +166,7 @@ function renderNow() {
   document.title = view.name === 'lists' ? getAppName() : `${title.textContent} · ${getAppName()}`;
   const wide = isWide();
   // Große Displays: Start, Woche und Listen stehen in der Seitenleiste, die Aufgabe hat rechts ihr eigenes Schließen.
-  backButton.hidden = parentPath(route) === null || (wide && (['list', 'item', 'week', 'board'].includes(route.name) || (route.name === 'search' && !route.id)));
+  backButton.hidden = parentPath(route) === null || (wide && (['list', 'item', 'week', 'board', 'settings'].includes(route.name) || (route.name === 'search' && !route.id)));
   weekButton.hidden = view.name !== 'lists' || wide;
   renderSidebar(sidebar, { state, store, repo, toast, router, route });
   if (view.name === 'lists') resetWeek();

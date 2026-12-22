@@ -113,7 +113,36 @@ const items = async (entity) => (await fetch(`${BASE}/__mock/items?entity=${enti
     await page.waitForFunction(() => location.hash === '#/nebeneinander' && !document.querySelector('.sheet-root'));
     ok('Aufgabe aus Nebeneinander öffnet rechts');
 
-    // 10. Schmal: keine Seitenleiste, Startseite wie auf dem Handy, Dialog von unten
+    // 10. Design: Kopf der Spalte eckig und so hoch wie die Kopfzeile, Meldung über dem Plus-Knopf, kein Zurück in den Einstellungen
+    await side.locator('[data-list="todo.haushalt"]').click();
+    await page.locator('li.swipe', { hasText: 'Rauchmelder testen' }).click();
+    await page.waitForSelector('.sheet-root.side.open');
+    const band = await page.locator('.sheet-root.side .sheet-band').evaluate((el) => ({ r: getComputedStyle(el).borderTopLeftRadius, hgt: el.getBoundingClientRect().height }));
+    assert.equal(band.r, '0px', 'Kopf der Spalte ist oben rund');
+    const header = await page.locator('.app-header').evaluate((el) => el.getBoundingClientRect().height);
+    assert.ok(Math.abs(band.hgt - header) <= 2, `Kopf ${band.hgt} statt ${header}`);
+    await page.locator('li.swipe', { hasText: 'Keller aufräumen' }).locator('.item-check').click();
+    await page.waitForSelector('#snackbar:not([hidden])');
+    await page.waitForTimeout(500);
+    const snack = await page.locator('#snackbar').boundingBox();
+    const fabBox = await page.locator('#fab').boundingBox();
+    assert.ok(snack.y + snack.height <= fabBox.y + 1, 'Meldung verdeckt den Plus-Knopf');
+    await page.keyboard.press('Escape');
+    await side.locator('[data-nav="settings"]').click();
+    await page.waitForFunction(() => location.hash === '#/einstellungen');
+    assert.ok(await page.locator('#btn-back').isHidden(), 'Zurück in den Einstellungen');
+    ok('Spaltenkopf eckig, Meldung über dem Plus, kein Zurück');
+
+    // 11. iPad quer (1024): Spalten der Startseite nicht zu schmal, Titel brechen nicht buchstabenweise um
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await side.locator('[data-nav="start"]').click();
+    await page.waitForSelector('.dash-col');
+    for (const width of await page.locator('.dash-col').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width))) assert.ok(width >= 260, `Spalte nur ${width}px`);
+    const titleWidth = await page.locator('.dash-col li.swipe .item-title', { hasText: 'Rauchmelder' }).evaluate((el) => el.getBoundingClientRect().width);
+    assert.ok(titleWidth >= 100, `Titel nur ${titleWidth}px breit`);
+    ok('Startseite auf dem iPad lesbar');
+
+    // 12. Schmal: keine Seitenleiste, Startseite wie auf dem Handy, Dialog von unten
     await page.setViewportSize({ width: 390, height: 800 });
     await side.locator('[data-nav="start"]').evaluate((el) => el.click());
     await page.waitForSelector('.filter-row');

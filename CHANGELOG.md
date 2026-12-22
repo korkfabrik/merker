@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.13.1
+
+Feinschliff der Ansicht für große Displays. Die Detailspalte rechts hat oben keine runde Ecke mehr und ihr Kopf ist so hoch wie die Kopfzeile daneben. Auf dem iPad rutschen die Spalten der Startseite untereinander, statt Titel Buchstabe für Buchstabe umzubrechen. Die Meldung unten verdeckt den Plus-Knopf nicht mehr, und in den Einstellungen fehlt der überflüssige Zurück-Pfeil.
+
 ## Version 1.13.0
 
 Neue Ansicht für große Displays ab 900 Pixel Breite, also iPad quer oder Browser am PC. Links steht eine Seitenleiste mit Start, Woche, Suche, Nebeneinander und allen Listen. Die Startseite zeigt Überfällig, Heute und die nächsten 7 Tage als Spalten, eine geöffnete Aufgabe steht rechts als Spalte. "Nebeneinander" zeigt alle Listen als Spalten zum schnellen Hinzufügen und Verschieben per Ziehen mit der Maus.
