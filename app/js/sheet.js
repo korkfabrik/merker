@@ -33,10 +33,15 @@ export class ItemSheet {
     this.router = router;
     this.repo = repo;
     this.toast = toast;
-    wideQuery.addEventListener('change', () => this.#root?.classList.toggle('side', isWide()));
+    wideQuery.addEventListener('change', () => this.#root?.classList.toggle('side', this.#side()));
   }
 
-  sync(route, state) {
+  // base: Ansicht unter dem Dialog. Aus "Nebeneinander" öffnet die Aufgabe als Fenster in der Mitte, sonst rechts als Spalte.
+  #popup = false;
+  #side = () => isWide() && !this.#popup;
+
+  sync(route, state, base = null) {
+    if (route.name === 'item' && !this.#root) this.#popup = base === 'board';
     if (route.name !== 'item') {
       this.#close();
       return;
@@ -86,7 +91,7 @@ export class ItemSheet {
 
   #open(list, item, key) {
     // Auf großen Displays steht der Dialog als Spalte rechts. Wechselt man von Aufgabe zu Aufgabe, ohne neues Hereinschieben.
-    const switching = Boolean(this.#root) && isWide();
+    const switching = Boolean(this.#root) && this.#side();
     this.#close();
     this.#key = key;
     this.#missingKey = null;
@@ -356,7 +361,7 @@ export class ItemSheet {
     });
 
     const scrim = h('div', { class: 'sheet-scrim', onclick: () => this.#leave() });
-    this.#root = h('div', { class: 'sheet-root item-sheet' + (isWide() ? ' side' : '') + (switching ? ' open instant' : '') }, scrim, form);
+    this.#root = h('div', { class: 'sheet-root item-sheet' + (this.#side() ? ' side' : '') + (switching ? ' open instant' : '') }, scrim, form);
     tabThroughFields(form, () => [title, due, addInput, description]);
     keepKeyboard(form);
     document.body.append(this.#root);

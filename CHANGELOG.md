@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.14.0
+
+Auf großen Displays ersetzt ein deutlicher Knopf "Neue Aufgabe" oben in der Kopfzeile das schwebende Plus, und jede Liste hat oben ein Feld zum schnellen Hinzufügen. Aufgaben aus "Nebeneinander" öffnen als Fenster in der Mitte. Der Inhalt ist höchstens 1200 Pixel breit, der App-Name steht nur noch in der Seitenleiste und wird dort bei vielen Listen nicht mehr gestaucht.
+
 ## Version 1.13.1
 
 Feinschliff der Ansicht für große Displays. Die Detailspalte rechts hat oben keine runde Ecke mehr und ihr Kopf ist so hoch wie die Kopfzeile daneben. Auf dem iPad rutschen die Spalten der Startseite untereinander, statt Titel Buchstabe für Buchstabe umzubrechen. Die Meldung unten verdeckt den Plus-Knopf nicht mehr, und in den Einstellungen fehlt der überflüssige Zurück-Pfeil.

@@ -16,7 +16,7 @@ const ok = (name) => console.log('OK  ', name);
   await page.waitForSelector('.list-tile');
 
   // 1. Neue Aufgabe: Tab und Umschalt+Tab
-  await page.locator('#fab').click();
+  await page.locator('#btn-new').click(); // große Ansicht: Knopf in der Kopfzeile statt schwebendem Plus
   await page.waitForSelector('#new-title');
   await page.locator('#new-title').focus();
   const forward = [];

@@ -3774,13 +3774,39 @@ mark.hit {
     border-right: 1px solid var(--outline);
   }
 
+  /* Viele Listen: die Leiste scrollt, nichts darin wird gestaucht. Langer App-Name bricht um statt abgeschnitten. */
+  .sidebar > * {
+    flex-shrink: 0;
+  }
+
+  .btn-new {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    margin: 0 8px;
+    padding: 0 16px 0 12px;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: var(--primary);
+    color: var(--on-primary);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .list-add {
+    margin: 4px 16px 8px;
+  }
+
   .side-brand {
     padding: 6px 12px 14px;
     font-size: 22px;
     font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
 
   .side-nav {
@@ -3861,7 +3887,7 @@ mark.hit {
   }
 
   .side-lists {
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -3881,8 +3907,25 @@ mark.hit {
     transition: margin-right 0.3s var(--standard);
   }
 
+  /* Inhalt höchstens 1200px breit, mittig im Bereich neben der Leiste. "Nebeneinander" nutzt die ganze Breite. */
+  #app > :is(.app-header, #top-slot, #pull-hint, #content, #bottom-slot) {
+    width: 100%;
+    max-width: 1200px;
+    align-self: center;
+  }
+
+  #app > #banner {
+    width: calc(100% - 32px);
+    max-width: 1168px;
+    align-self: center;
+  }
+
+  body:has(#content[data-view='board']) #app > * {
+    max-width: none;
+  }
+
   .fab {
-    right: 24px;
+    right: max(24px, calc((100vw - var(--side-w) - 1200px) / 2 + 24px));
   }
 
   .snackbar {
@@ -3898,7 +3941,7 @@ mark.hit {
   }
 
   body:has(.sheet-root.side) .fab {
-    right: calc(var(--panel-w) + 24px);
+    right: calc(var(--panel-w) + max(24px, calc((100vw - var(--side-w) - var(--panel-w) - 1200px) / 2 + 24px)));
   }
 
   body:has(.sheet-root.side) .snackbar {

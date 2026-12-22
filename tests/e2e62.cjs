@@ -105,13 +105,15 @@ const items = async (entity) => (await fetch(`${BASE}/__mock/items?entity=${enti
     assert.ok(!(await items('todo.einkaufsliste')).some((i) => i.summary === 'Milch'));
     ok('Ziehen verschiebt in die andere Liste');
 
-    // 9. Aufgabe aus Nebeneinander öffnen: Spalten bleiben darunter
+    // 9. Aufgabe aus Nebeneinander öffnet als Fenster in der Mitte, die Spalten bleiben darunter
     await boardCol('todo.haushalt').locator('li.swipe', { hasText: 'Rauchmelder testen' }).click();
-    await page.waitForSelector('.sheet-root.side.open');
+    await page.waitForSelector('.sheet-root.open');
+    assert.equal(await page.locator('.sheet-root.side').count(), 0, 'Aus Nebeneinander rechts statt als Fenster');
+    assert.ok(await page.locator('.sheet-scrim').isVisible());
     assert.equal(await page.locator('.board-col').count(), 2);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => location.hash === '#/nebeneinander' && !document.querySelector('.sheet-root'));
-    ok('Aufgabe aus Nebeneinander öffnet rechts');
+    ok('Aufgabe aus Nebeneinander öffnet als Fenster');
 
     // 10. Design: Kopf der Spalte eckig und so hoch wie die Kopfzeile, Meldung über dem Plus-Knopf, kein Zurück in den Einstellungen
     await side.locator('[data-list="todo.haushalt"]').click();
@@ -125,13 +127,30 @@ const items = async (entity) => (await fetch(`${BASE}/__mock/items?entity=${enti
     await page.waitForSelector('#snackbar:not([hidden])');
     await page.waitForTimeout(500);
     const snack = await page.locator('#snackbar').boundingBox();
-    const fabBox = await page.locator('#fab').boundingBox();
-    assert.ok(snack.y + snack.height <= fabBox.y + 1, 'Meldung verdeckt den Plus-Knopf');
+    assert.ok(snack.y + snack.height <= 900, 'Meldung außerhalb');
+    assert.ok(await page.locator('#fab').isHidden(), 'Schwebendes Plus auf großem Display');
     await page.keyboard.press('Escape');
     await side.locator('[data-nav="settings"]').click();
     await page.waitForFunction(() => location.hash === '#/einstellungen');
     assert.ok(await page.locator('#btn-back').isHidden(), 'Zurück in den Einstellungen');
-    ok('Spaltenkopf eckig, Meldung über dem Plus, kein Zurück');
+    ok('Spaltenkopf eckig, kein schwebendes Plus, kein Zurück');
+
+    // 10b. Neue Aufgabe: Knopf in der Kopfzeile und Feld oben in der Liste
+    await side.locator('[data-list="todo.haushalt"]').click();
+    await page.waitForFunction(() => location.hash === '#/liste/todo.haushalt');
+    assert.ok(await page.locator('#btn-new').isVisible(), 'Knopf Neue Aufgabe fehlt');
+    const quick = page.locator('.list-add .board-input');
+    await quick.fill('Dachrinne prüfen');
+    await quick.press('Enter');
+    await page.locator('li.swipe', { hasText: 'Dachrinne prüfen' }).waitFor();
+    assert.ok((await items('todo.haushalt')).some((i) => i.summary === 'Dachrinne prüfen'));
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.refocus), 'list:todo.haushalt', 'Feld hat den Fokus verloren');
+    await page.locator('#btn-new').click();
+    await page.waitForSelector('.sheet-root.open #new-title, .sheet-root.open input[name=title]');
+    assert.match(await page.locator('.sheet-root.open').innerText(), /Haushalt/);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.sheet-root'));
+    ok('Neue Aufgabe über Kopfzeile und Feld in der Liste');
 
     // 11. iPad quer (1024): Spalten der Startseite nicht zu schmal, Titel brechen nicht buchstabenweise um
     await page.setViewportSize({ width: 1024, height: 768 });
@@ -142,7 +161,19 @@ const items = async (entity) => (await fetch(`${BASE}/__mock/items?entity=${enti
     assert.ok(titleWidth >= 100, `Titel nur ${titleWidth}px breit`);
     ok('Startseite auf dem iPad lesbar');
 
-    // 12. Schmal: keine Seitenleiste, Startseite wie auf dem Handy, Dialog von unten
+    // 12. App-Name nur in der Seitenleiste, dort auch bei vielen Listen (Leiste scrollt) nicht gestaucht. Inhalt höchstens 1200px.
+    assert.equal(await page.locator('#view-title').innerText(), 'Start');
+    await page.setViewportSize({ width: 1280, height: 380 });
+    const brand = await page.locator('.side-brand').evaluate((el) => ({ h: el.getBoundingClientRect().height, sh: el.scrollHeight }));
+    assert.ok(brand.h >= brand.sh - 1 && brand.h > 30, `App-Name abgeschnitten: ${JSON.stringify(brand)}`);
+    await page.setViewportSize({ width: 1920, height: 900 });
+    await page.waitForFunction(() => document.getElementById('content').getBoundingClientRect().width <= 1200);
+    const box = await page.locator('#content').boundingBox();
+    const appBox = await page.locator('#app').boundingBox();
+    assert.ok(Math.abs(box.x + box.width / 2 - (appBox.x + appBox.width / 2)) <= 2, `Inhalt nicht mittig: ${JSON.stringify(box)}`);
+    ok('App-Name einmal und vollständig, Inhalt höchstens 1200px');
+
+    // 13. Schmal: keine Seitenleiste, Startseite wie auf dem Handy, Dialog von unten
     await page.setViewportSize({ width: 390, height: 800 });
     await side.locator('[data-nav="start"]').evaluate((el) => el.click());
     await page.waitForSelector('.filter-row');

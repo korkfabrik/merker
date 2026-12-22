@@ -60,9 +60,12 @@ const viewButton = $('#btn-view');
 const fab = $('#fab');
 let currentListId = null;
 fab.append(icon('plus', 28));
-fab.addEventListener('click', () => {
-  openNewTask({ state: store.get(), store, repo, toast, listId: currentListId });
-});
+const newTask = () => openNewTask({ state: store.get(), store, repo, toast, listId: currentListId });
+fab.addEventListener('click', newTask);
+// Große Displays: deutlicher Knopf in der Kopfzeile statt des schwebenden Plus
+const newButton = $('#btn-new');
+newButton.append(icon('plus', 20), document.createTextNode(t('fab.newTask')));
+newButton.addEventListener('click', newTask);
 searchButton.append(icon('search', 24));
 weekButton.append(icon('calendar', 24));
 sortButton.append(icon('sort', 24));
@@ -109,7 +112,7 @@ function titleFor(route, state) {
   if (route.name === 'search') return t('title.search');
   if (route.name === 'week') return weekTitle();
   if (route.name === 'board') return t('side.board');
-  return getAppName();
+  return isWide() ? t('side.start') : getAppName(); // große Displays: der App-Name steht schon in der Seitenleiste
 }
 
 function bannerFor(state) {
@@ -186,7 +189,9 @@ function renderNow() {
   sortButton.setAttribute('aria-pressed', String(sortMode.value));
   currentListId = view.name === 'list' ? view.id : null;
   // In der Einkaufsansicht kommt Neues über das Feld oben, der Plus-Knopf würde nur Kacheln verdecken
-  fab.hidden = !['lists', 'list'].includes(view.name) || shopping || !store.get().lists.some((list) => list.available && list.features.create);
+  const canAdd = ['lists', 'list'].includes(view.name) && !shopping && store.get().lists.some((list) => list.available && list.features.create);
+  fab.hidden = !canAdd || wide;
+  newButton.hidden = !canAdd || !wide;
   if (!shopping) shoppingBar.unmount();
   if (view.name === 'search') {
     const scope = view.id ? state.lists.find((list) => list.id === view.id) : null;
@@ -233,7 +238,7 @@ function renderNow() {
   }
   content.scrollTop = previousScroll;
 
-  sheet.sync(route, state);
+  sheet.sync(route, state, view.name);
 }
 
 // Oben nach unten ziehen öffnet die Suche: auf der Startseite über alle Listen, in einer Liste nur in dieser.
@@ -290,9 +295,9 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (router.current.name !== 'lists') return;
-  if (event.key === 'n' && !fab.hidden) {
+  if (event.key === 'n' && (!fab.hidden || !newButton.hidden)) {
     event.preventDefault();
-    fab.click();
+    newTask();
   }
 });
 

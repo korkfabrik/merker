@@ -7,16 +7,15 @@ import { sortByMode, isCompleted } from '../rules.js';
 import { hueStyle, getHomeLayout, orderLists, getListSort } from '../settings.js';
 import { shownIcon, iconElement } from '../listicons.js';
 import { moveWithUndo, moveTargets } from '../actions.js';
-import { errorText } from '../repository.js';
+import { quickAddField } from '../quickadd.js';
 import { itemRow } from './list.js';
 
-const drafts = new Map(); // angefangener Text je Spalte, übersteht das Neuzeichnen
 let scrollLeft = 0;
 let dragging = null; // { list, item } während des Ziehens
 const finePointer = matchMedia('(pointer: fine)');
 
 export function renderBoard(root, ctx) {
-  const { state, router, repo, toast } = ctx;
+  const { state, router } = ctx;
   const layout = getHomeLayout();
   const lists = orderLists(state.lists, layout).filter((list) => !layout.hidden.includes(list.id));
   if (lists.length === 0) {
@@ -60,22 +59,9 @@ export function renderBoard(root, ctx) {
 
     let add = null;
     if (list.available && list.features.create) {
-      const input = h('input', { class: 'board-input', type: 'text', autocapitalize: 'none', enterkeyhint: 'enter', placeholder: t('board.add'), 'aria-label': t('board.addIn', { list: list.name }), 'data-refocus': `board:${list.id}`, value: drafts.get(list.id) ?? '' });
-      input.addEventListener('input', () => drafts.set(list.id, input.value));
-      add = h('form', { class: 'board-add' }, input);
-      add.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const summary = input.value.trim();
-        if (!summary) return;
-        drafts.delete(list.id);
-        input.value = '';
-        repo.addItem(list.id, { summary }).catch((err) => {
-          toast.show(t('toast.notSaved', { error: errorText(err) }), { error: true });
-          drafts.set(list.id, summary);
-          ctx.rerender();
-        });
-      });
-      if (ctx.refocus === `board:${list.id}`) focusInput = input;
+      const field = quickAddField(ctx, list, 'board', 'board-add');
+      add = field.form;
+      if (field.input) focusInput = field.input;
     }
 
     const column = h('section', { class: 'board-col', style: hueStyle(list.id), 'data-list': list.id }, head, add, body);

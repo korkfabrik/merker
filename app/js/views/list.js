@@ -12,6 +12,7 @@ import { pickChoice } from '../picker.js';
 import { shownIcon, iconElement } from '../listicons.js';
 import { splitLinks } from '../links.js';
 import { t } from '../i18n.js';
+import { quickAddField } from '../quickadd.js';
 
 // opts.showList: Listenfarbe als Streifen links, Listenname (mit Symbol) rechts in der zweiten Zeile (Startseite, Woche, Suche). opts.hideDescription: Beschreibung weglassen. opts.hideDue: Datum nur bei Überfälligem zeigen (Wochenansicht, der Tag steht schon darüber). opts.sorting: Griff statt Wischen und Antippen.
 // Langes Drücken (Finger, 550 ms ohne Bewegung) oder Rechtsklick. Danach kein Klick, der den Dialog öffnen würde.
@@ -284,6 +285,14 @@ export function renderList(root, ctx) {
     );
   }
 
+  // Große Displays: Feld zum schnellen Hinzufügen oben in der Liste
+  let focusInput = null;
+  if (ctx.wide && !sorting && list.available && list.features.create) {
+    const field = quickAddField(ctx, list, 'list', 'list-add');
+    root.append(field.form);
+    focusInput = field.input;
+  }
+
   if (open.length === 0) root.append(emptyState(t('list.empty')));
   else {
     const ul = h('ul', { class: 'plain-list items' + (sorting ? ' sorting' : '') }, open.map((item) => itemRow(item, list, ctx, now, { sorting })));
@@ -329,4 +338,5 @@ export function renderList(root, ctx) {
       ),
     );
   }
+  focusInput?.focus({ preventScroll: true });
 }
