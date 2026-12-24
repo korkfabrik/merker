@@ -78,6 +78,7 @@
   "home.filter.week": "Diese Woche",
   "home.filterEmpty": "Nichts für diesen Filter.",
   "home.filterLabel": "Filter und Zähler",
+  "home.laterOrNone": "Später oder ohne Datum",
   "home.lists": "Listen",
   "home.listsLoading": "Listen werden geladen …",
   "home.newList": "+ Neue Liste",
@@ -409,6 +410,7 @@
     "one": "{n} Eintrag ist wieder da, aber offen",
     "other": "{n} Einträge sind wieder da, aber offen"
   },
+  "toast.savedNamed": "Gespeichert: {name}",
   "toast.syncFailed": {
     "one": "{n} Änderung konnte nicht übernommen werden",
     "other": "{n} Änderungen konnten nicht übernommen werden"

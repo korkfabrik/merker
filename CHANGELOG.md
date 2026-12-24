@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.15.0
+
+Auf großen Displays speichert Merker Änderungen in der Spalte rechts jetzt selbst, wenn man zu einer anderen Aufgabe oder Ansicht wechselt, mit Rückgängig in der Meldung. X und Esc verwerfen weiter. In "Nebeneinander" lassen sich Aufgaben auch mit dem Finger verschieben: kurz halten, dann in die andere Spalte ziehen. Halten und Loslassen ohne Bewegung öffnet wie bisher die Datumsauswahl. Die große Startseite hat wieder den Filter "Wichtig", mit einer eigenen Spalte für Wichtiges ohne Datum oder später, und die Titel in den Spalten haben mehr Platz.
+
 ## Version 1.14.0
 
 Auf großen Displays ersetzt ein deutlicher Knopf "Neue Aufgabe" oben in der Kopfzeile das schwebende Plus, und jede Liste hat oben ein Feld zum schnellen Hinzufügen. Aufgaben aus "Nebeneinander" öffnen als Fenster in der Mitte. Der Inhalt ist höchstens 1200 Pixel breit, der App-Name steht nur noch in der Seitenleiste und wird dort bei vielen Listen nicht mehr gestaucht.

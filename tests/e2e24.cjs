@@ -30,7 +30,7 @@ const ok = (n) => console.log('OK  ', n);
   // Sortierung als Auswahlfenster
   await page.locator('.sort-mode').click();
   await page.waitForSelector('.sheet .pick-row');
-  assert.deepEqual(await page.locator('.sheet .pick-name').allInnerTexts(), ['Standard', 'Home Assistant', 'A bis Z']);
+  assert.deepEqual(await page.locator('.sheet .pick-name').allInnerTexts(), ['Standard', 'Home Assistant', 'A bis Z', 'Nach Fälligkeit']);
   assert.equal(await page.locator('.pick-row[aria-pressed=true] .pick-name').innerText(), 'Standard');
   await page.locator('.pick-row', { hasText: 'A bis Z' }).click();
   await page.waitForSelector('.sheet-root', { state: 'detached' });

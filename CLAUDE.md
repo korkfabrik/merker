@@ -47,7 +47,10 @@ Einmal pro Umgebung: `npm run setup` (installiert Playwright und Chromium).
 - Service Worker (`app/sw.js`): eigener Cache pro Version (`merker-x.y.z`), Installation alles oder nichts, neue Version wartet, bis man im Hinweis "Neu laden" tippt (`js/update.js`). Nur eigene Caches und den eigenen Service Worker anfassen, unter derselben Adresse läuft das HA-Frontend. Ohne Netz nichts löschen.
 - `js/boot.js` ist ein klassisches Skript vor den Modulen: setzt Theme, Dichte und Akzentfarbe früh und fängt einen kaputten Start ab (Texte dort direkt de/en).
 - Sprache: `js/i18n.js` (Top-Level-await lädt die JSON-Dateien, `t(key, vars)`, Mehrzahl über `Intl.PluralRules`).
-- Router mit Hash: `#/`, `#/liste/<id>`, `#/liste/<id>/<uid>`, `#/suche`, `#/suche/<id>` (Suche in einer Liste), `#/woche`, `#/einstellungen`, `#/einstellungen/<seite>` (listen, darstellung, bedienung, sprache, sichern), `#/einstellungen/<todo.id>`.
+- Router mit Hash: `#/`, `#/liste/<id>`, `#/liste/<id>/<uid>`, `#/suche`, `#/suche/<id>` (Suche in einer Liste), `#/woche`, `#/nebeneinander`, `#/einstellungen`, `#/einstellungen/<seite>` (listen, darstellung, bedienung, sprache, sichern), `#/einstellungen/<todo.id>`.
+- Große Displays ab 900px: `isWide()` und `wideQuery` in `js/sidebar.js`, die CSS-Regeln stehen am Ende von `app.css`. Tests mit breitem Fenster bekommen diese Ansicht, das schwebende Plus (`#fab`) ist dort ausgeblendet, stattdessen `#btn-new`.
+- Von Aufgabe zu Aufgabe ersetzt der Router den Verlaufseintrag. Wechsel aus der Spalte rechts speichert (`#autosave` in `sheet.js`), alles über `#leave` (X, Escape, Löschen) verwirft.
+- Ziehen in "Nebeneinander": `js/boarddrag.js`. Die Klasse `lifting` in `#content` hält das Neuzeichnen an, danach immer neu zeichnen.
 - Beschreibung als Datenträger: Unteraufgaben als Zeilen `- [ ]` und `- [x]`, Wiederholung als Zeile `🔁 wöchentlich`, Erledigt-Datum als letzte Zeile `✓ TT.MM.JJJJ`, Priorität als `❗` vor dem Titel.
 - Fälligkeit: meist nur Datum. Hat eine Aufgabe Datum mit Uhrzeit, bleibt die Uhrzeit bei allen Aktionen erhalten (`dueValue`, `withTimeOf` in `rules.js`).
 - Einstellungen auf dem Gerät: localStorage-Schlüssel beginnen alle mit `merker.`. Abmelden löscht Anmeldung, Stand, Warteschlange und persönliche Verläufe, Aussehen bleibt.
@@ -65,6 +68,9 @@ Einmal pro Umgebung: `npm run setup` (installiert Playwright und Chromium).
 - Snackbar über dem Plus-Knopf, bei offenem Dialog oben. "Erledigt: Titel" einzeilig mit … gekürzt.
 - Wischen: vier Gesten (rechts kurz und weit, links kurz und weit), jede einstellbar in Bedienung (`merker.swipe`, alte Schlüssel `merker.swipeLeft` und `merker.swipeFarDelete` gelten als Vorgabe weiter). Aktionen: Erledigen, Datum wählen, Später (Schnellwahl Wochen, Monate, Jahre), Auf morgen, Verschieben, Wichtig, Löschen, Nichts. Grundeinstellung: rechts kurz erledigen, rechts weit Später, links kurz verschieben, links weit löschen. Weit heißt über die Hälfte, ist weit belegt, reicht für kurz ein Viertel. Farbe und Symbol hinter der Zeile je Aktion (CSS-Variablen `--sw-*`).
 - Einkaufsansicht (Liste in den Einstellungen als Einkaufsliste markiert, nur auf dem Gerät, keine automatische Erkennung über den Namen): Kacheln wie Bring!, 3 oder 4 pro Reihe, Abteilungen in Ladenreihenfolge, "Zuletzt gekauft" einklappbar, langes Drücken für Menge, Notiz, Abteilung, Bild. Kein "Einkauf fertig"-Knopf, kein Zählen von Häufigkeiten.
+- Große Displays (ab 900px): Seitenleiste links mit Start, Woche, Suche, Nebeneinander, Listen und Einstellungen. App-Name nur dort. Startseite in Spalten Überfällig, Heute, Nächste 7 Tage (mindestens 260px breit), Filter "Wichtig" mit vierter Spalte "Später oder ohne Datum". Aufgabe als Spalte rechts, Kopf eckig und so hoch wie die Kopfzeile. Inhalt höchstens 1200px, mittig.
+- Neue Aufgabe auf großen Displays: Knopf in der Kopfzeile und Feld oben in der Liste, kein schwebendes Plus.
+- "Nebeneinander": Listen als Spalten über die ganze Breite, Aufgabe öffnet als Fenster in der Mitte. Finger: kurz halten hebt an, Ziehen verschiebt, Loslassen ohne Bewegung wählt ein Datum.
 - App-Symbol: zwei gestapelte Karten mit Haken. Kurzbefehle am Symbol: "Neue Aufgabe" und "Einkaufsliste".
 
 ## Bekannte Grenzen

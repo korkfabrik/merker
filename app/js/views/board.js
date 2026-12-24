@@ -1,18 +1,18 @@
 // Ansicht "Nebeneinander" (große Displays): Listen als Spalten, je ein Feld zum schnellen Hinzufügen.
-// Mit der Maus lassen sich Aufgaben in eine andere Spalte ziehen (verschieben).
+// Aufgaben lassen sich in eine andere Spalte ziehen (verschieben), mit der Maus oder nach kurzem Halten mit dem Finger.
 import { h, emptyState } from '../ui.js';
 import { t } from '../i18n.js';
 import { listPath } from '../router.js';
 import { sortByMode, isCompleted } from '../rules.js';
 import { hueStyle, getHomeLayout, orderLists, getListSort } from '../settings.js';
 import { shownIcon, iconElement } from '../listicons.js';
-import { moveWithUndo, moveTargets } from '../actions.js';
+import { moveWithUndo, moveTargets, canMove, snoozeWithUndo } from '../actions.js';
+import { isTemporaryUid } from '../repository.js';
+import { attachBoardDrag } from '../boarddrag.js';
 import { quickAddField } from '../quickadd.js';
 import { itemRow } from './list.js';
 
 let scrollLeft = 0;
-let dragging = null; // { list, item } während des Ziehens
-const finePointer = matchMedia('(pointer: fine)');
 
 export function renderBoard(root, ctx) {
   const { state, router } = ctx;
@@ -36,19 +36,14 @@ export function renderBoard(root, ctx) {
       h('span', { class: 'board-count' }, String(open.length)),
     );
     const rows = items.map((item) => {
-      const row = itemRow(item, list, ctx, now);
-      if (finePointer.matches && list.features.remove && !String(item.uid).startsWith('tmp-')) {
-        row.draggable = true;
-        row.addEventListener('dragstart', (event) => {
-          dragging = { list, item };
-          event.dataTransfer.effectAllowed = 'move';
-          event.dataTransfer.setData('text/plain', item.summary);
-          row.classList.add('board-dragging');
-        });
-        row.addEventListener('dragend', () => {
-          dragging = null;
-          row.classList.remove('board-dragging');
-          root.querySelectorAll('.board-drop').forEach((el) => el.classList.remove('board-drop'));
+      const movable = canMove(state, list) && !isTemporaryUid(item.uid);
+      const row = itemRow(item, list, ctx, now, { boardDrag: movable });
+      if (movable) {
+        attachBoardDrag(row, {
+          canDrop: (id) => moveTargets(ctx.store.get(), list).some((entry) => entry.id === id),
+          onDrop: (id) => moveWithUndo(ctx, list, item, { id }).catch(() => {}),
+          onHold: list.features.update && list.features.dueDate ? () => snoozeWithUndo(ctx, list, item).catch(() => {}) : null,
+          onEnd: ctx.rerender,
         });
       }
       return row;
@@ -64,26 +59,7 @@ export function renderBoard(root, ctx) {
       if (field.input) focusInput = field.input;
     }
 
-    const column = h('section', { class: 'board-col', style: hueStyle(list.id), 'data-list': list.id }, head, add, body);
-    const canDrop = () => dragging && dragging.list.id !== list.id && moveTargets(state, dragging.list).some((entry) => entry.id === list.id);
-    column.addEventListener('dragover', (event) => {
-      if (!canDrop()) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'move';
-      column.classList.add('board-drop');
-    });
-    column.addEventListener('dragleave', (event) => {
-      if (!column.contains(event.relatedTarget)) column.classList.remove('board-drop');
-    });
-    column.addEventListener('drop', (event) => {
-      if (!canDrop()) return;
-      event.preventDefault();
-      column.classList.remove('board-drop');
-      const { list: from, item } = dragging;
-      dragging = null;
-      moveWithUndo(ctx, from, item, list).catch(() => {});
-    });
-    return column;
+    return h('section', { class: 'board-col', style: hueStyle(list.id), 'data-list': list.id }, head, add, body);
   });
 
   const board = h('div', { class: 'board' }, columns);

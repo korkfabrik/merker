@@ -16,6 +16,10 @@ Merker ist eine kleine Web-App (PWA), die direkt auf deinem Home-Assistant-Serve
   <img src="docs/screenshots/de/week.png" width="200" alt="Wochenansicht">
   <img src="docs/screenshots/de/home-dark.png" width="200" alt="Startseite im dunklen Design">
 </p>
+<p>
+  <img src="docs/screenshots/de/wide-home.png" width="405" alt="Großes Display: Seitenleiste und Startseite in Spalten">
+  <img src="docs/screenshots/de/wide-task.png" width="405" alt="Großes Display: Liste mit offener Aufgabe rechts">
+</p>
 
 ## Funktionen
 
@@ -25,7 +29,7 @@ Merker ist eine kleine Web-App (PWA), die direkt auf deinem Home-Assistant-Serve
 - **Einkaufsansicht:** Liste als Einkaufsliste markieren und große Kacheln mit Bildern bekommen, sortiert nach Abteilung im Laden. Zuletzt Gekauftes ist einen Tipp entfernt. Eigene Bilder und Abteilungen gelten auf allen Geräten desselben HA-Benutzers.
 - **Offline:** zeigt ohne Verbindung den letzten Stand und sammelt Änderungen, bis Home Assistant wieder erreichbar ist.
 - **Android:** Text oder Links aus jeder App als neue Aufgabe teilen, Kurzbefehle am App-Symbol für "Neue Aufgabe" und die Einkaufsliste, Liste als Text teilen.
-- **Große Displays:** auf dem Tablet quer oder im Browser am PC eine Seitenleiste mit Start, Woche, Suche und allen Listen. Die Startseite zeigt Überfällig, Heute und die nächsten 7 Tage als drei Spalten. Eine geöffnete Aufgabe steht rechts als Spalte, man kann in der Liste weiterklicken. Oben ein Knopf „Neue Aufgabe“ und in jeder Liste ein Feld zum schnellen Hinzufügen. „Nebeneinander“ zeigt alle Listen als Spalten mit Feld zum Hinzufügen, mit der Maus zieht man Aufgaben in eine andere Liste. Aufgaben öffnen dort als Fenster in der Mitte.
+- **Große Displays:** auf dem Tablet quer oder im Browser am PC eine Seitenleiste mit Start, Woche, Suche und allen Listen. Die Startseite zeigt Überfällig, Heute und die nächsten 7 Tage als drei Spalten, mit Filter für Wichtiges. Eine geöffnete Aufgabe steht rechts als Spalte, man kann in der Liste weiterklicken. Der Wechsel zu einer anderen Aufgabe speichert Änderungen, mit Rückgängig. Oben ein Knopf „Neue Aufgabe“ und in jeder Liste ein Feld zum schnellen Hinzufügen. „Nebeneinander“ zeigt alle Listen als Spalten mit Feld zum Hinzufügen, Aufgaben zieht man in eine andere Liste (mit dem Finger vorher kurz halten). Aufgaben öffnen dort als Fenster in der Mitte.
 - **Listen-Symbole:** wahlweise das Symbol der Liste aus Home Assistant in der Listenfarbe statt des farbigen Punkts, auch oben vor dem Namen in der Liste. Auswahl aus 44 Symbolen in Merker (gespeichert in Home Assistant), jedes andere in Home Assistant gesetzte Symbol wird auch angezeigt.
 - **Außerdem:** Suche über alle Listen oder in einer Liste (Lupe oben oder nach unten ziehen), Reihenfolge per Ziehen, Listenfarben, Listen anheften, ausblenden oder deaktivieren (Zahnrad in der Liste führt direkt zu ihren Einstellungen), neue lokale Listen anlegen (Farbe, Symbol und Einkaufsansicht gleich mit wählen), mehrere Zeilen einfügen für mehrere Aufgaben, Links und Telefonnummern als Knöpfe im Dialog und antippbar in der Liste, hell und dunkel, Akzentfarben, Einstellungen sichern und laden (als Datei oder in der Liste „Merker config“ in Home Assistant, getrennt je Benutzer, ein neues Gerät fragt beim Start, ob es sie übernehmen soll), kompakte Ansicht, Tastenkürzel am PC (`/` Suche, `n` neue Aufgabe).
 - **Sprachen:** Deutsch und Englisch.
@@ -72,7 +76,7 @@ Für ein Update die Dateien ersetzen. Merker zeigt dann "Version … verfügbar"
 
 ## Entwicklung
 
-Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 56 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
+Reine ES-Module, kein Framework, kein Build-Schritt. Alles in `app/` wird unverändert kopiert. Befehle und Aufbau stehen im [englischen README](README.md#development). Merker entsteht mit Hilfe von KI (Claude Code, Regeln in `CLAUDE.md`). Bisher gab es mehr als 60 Versionen, ich nutze die App täglich, und sie ist mit 58 Browser-Tests und über 200 Prüfschritten gegen einen nachgebauten Home-Assistant-Server abgesichert.
 
 ## Lizenz
 
