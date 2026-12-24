@@ -2,6 +2,10 @@
 
 Neueste Version oben. Jede Version hat eine eigene Überschrift.
 
+## Version 1.14.1
+
+Sicherheit: Die Rückkehr vom Login gilt nur noch für deinen eigenen Home Assistant. Ein präparierter Link kann die Anmeldung nicht mehr austauschen und dich auch nicht mehr abmelden. Eine Content-Security-Policy sperrt fremde Skripte und Verbindungen zu anderen Servern. Die Anleitung in `ha/EINRICHTEN.md` meldet neue Versionen jetzt nur noch, installiert wird per Tipp.
+
 ## Version 1.14.0
 
 Auf großen Displays ersetzt ein deutlicher Knopf "Neue Aufgabe" oben in der Kopfzeile das schwebende Plus, und jede Liste hat oben ein Feld zum schnellen Hinzufügen. Aufgaben aus "Nebeneinander" öffnen als Fenster in der Mitte. Der Inhalt ist höchstens 1200 Pixel breit, der App-Name steht nur noch in der Seitenleiste und wird dort bei vielen Listen nicht mehr gestaucht.

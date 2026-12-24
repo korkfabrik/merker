@@ -6,6 +6,7 @@ import {
   subscribeEntities,
   callService,
   ERR_INVALID_AUTH,
+  ERR_INVALID_AUTH_CALLBACK,
 } from './vendor/haws.js';
 import { t } from './i18n.js';
 
@@ -41,6 +42,10 @@ const ABORT_TEXT = {
   single_instance_allowed: t('error.singleInstance'),
 };
 
+// Rückkehr vom Login, die nicht zu diesem Home Assistant passt, abgelaufen oder unlesbar ist (alter oder gefälschter Link)
+const isBadCallback = (err) =>
+  err === ERR_INVALID_AUTH || err === ERR_INVALID_AUTH_CALLBACK || err?.name === 'SyntaxError' || err?.name === 'InvalidCharacterError';
+
 export class HAClient {
   #statusListeners = new Set();
   #status = 'connecting';
@@ -64,13 +69,15 @@ export class HAClient {
 
   async #authenticate() {
     // Die App liegt auf derselben Adresse wie Home Assistant, daher ist die Herkunft der Seite die HA-Adresse.
-    const options = { hassUrl: location.origin, saveTokens, loadTokens };
+    // limitHassInstance: Die Rückkehr vom Login gilt nur für genau diesen Home Assistant. Sonst könnte ein präparierter Link
+    // die Anmeldung gegen die eines fremden Servers tauschen.
+    const options = { hassUrl: location.origin, saveTokens, loadTokens, limitHassInstance: true };
     try {
       return await getAuth(options);
     } catch (err) {
-      if (err !== ERR_INVALID_AUTH) throw err;
+      if (!isBadCallback(err)) throw err;
+      // Nur die Adresse aufräumen. Eine gespeicherte Anmeldung bleibt, ohne sie geht es zum Login.
       cleanCallbackUrl();
-      saveTokens(null);
       return getAuth(options);
     }
   }
