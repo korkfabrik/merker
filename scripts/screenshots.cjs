@@ -22,10 +22,10 @@ async function startMock(lang) {
   return proc;
 }
 
-async function shoot(browser, lang, scheme, out) {
+async function shoot(browser, lang, scheme, out, wide = false) {
   const context = await browser.newContext({
     locale: lang === 'de' ? 'de-DE' : 'en-US',
-    viewport: { width: 412, height: 860 },
+    viewport: wide ? { width: 1280, height: 760 } : { width: 412, height: 860 },
     deviceScaleFactor: 2,
     colorScheme: scheme,
   });
@@ -48,8 +48,16 @@ async function shoot(browser, lang, scheme, out) {
 
   await page.goto(APP);
   await page.waitForSelector('.list-tile');
-  await page.waitForSelector('.due-list .item-title');
+  await page.waitForSelector(wide ? '.dash .item-title' : '.due-list .item-title');
   await settle();
+  // Großes Display: Startseite in Spalten und Aufgabe rechts
+  if (wide) {
+    await snap('wide-home');
+    await go('#/liste/todo.household', 'li.swipe');
+    await go('#/liste/todo.household/h2', '.sheet-root.side.open');
+    await snap('wide-task');
+    return context.close();
+  }
   await snap('home');
   if (scheme === 'dark') return context.close();
 
@@ -73,6 +81,7 @@ async function shoot(browser, lang, scheme, out) {
     try {
       await shoot(browser, lang, 'light', out);
       await shoot(browser, lang, 'dark', out);
+      await shoot(browser, lang, 'light', out, true);
     } finally {
       await browser.close();
       mock.kill();

@@ -97,30 +97,30 @@ export function renderLists(root, ctx) {
   if (ctx.wide) {
     renderDash(root, ctx, now, loading);
   } else {
-  root.append(h('div', { class: 'filter-row', role: 'group', 'aria-label': t('home.filterLabel') }, h('span', { class: 'filter-seg' }, chips), h('span', { class: 'open-total', 'aria-label': t('common.openCount', { n: openTotal }) }, t('common.openCount', { n: openTotal }))));
-  const heading = activeFilter ? FILTERS.find(([key]) => key === activeFilter)[2] : t('home.due');
-  root.append(h('h2', { class: 'section-title' }, due.length ? `${heading} (${due.length})` : heading));
-  if (due.length > 0) {
-    root.append(h('ul', { class: 'plain-list items due-list' }, shown.map(({ list, item }) => itemRow(item, list, ctx, now, { showList: true }))));
-    if (due.length > LIMIT) {
-      root.append(
-        h(
-          'button',
-          {
-            class: 'btn-text more-btn',
-            type: 'button',
-            onclick: () => {
-              ctx.dueExpanded.value = !expanded;
-              ctx.rerender();
+    root.append(h('div', { class: 'filter-row', role: 'group', 'aria-label': t('home.filterLabel') }, h('span', { class: 'filter-seg' }, chips), h('span', { class: 'open-total', 'aria-label': t('common.openCount', { n: openTotal }) }, t('common.openCount', { n: openTotal }))));
+    const heading = activeFilter ? FILTERS.find(([key]) => key === activeFilter)[2] : t('home.due');
+    root.append(h('h2', { class: 'section-title' }, due.length ? `${heading} (${due.length})` : heading));
+    if (due.length > 0) {
+      root.append(h('ul', { class: 'plain-list items due-list' }, shown.map(({ list, item }) => itemRow(item, list, ctx, now, { showList: true }))));
+      if (due.length > LIMIT) {
+        root.append(
+          h(
+            'button',
+            {
+              class: 'btn-text more-btn',
+              type: 'button',
+              onclick: () => {
+                ctx.dueExpanded.value = !expanded;
+                ctx.rerender();
+              },
             },
-          },
-          expanded ? t('home.showLess') : t('home.showAll', { n: due.length }),
-        ),
-      );
+            expanded ? t('home.showLess') : t('home.showAll', { n: due.length }),
+          ),
+        );
+      }
+    } else {
+      root.append(emptyState(loading ? t('list.itemsLoading') : activeFilter ? t('home.filterEmpty') : t('home.nothingDue')));
     }
-  } else {
-    root.append(emptyState(loading ? t('list.itemsLoading') : activeFilter ? t('home.filterEmpty') : t('home.nothingDue')));
-  }
   }
 
   const layout = getHomeLayout();
@@ -173,12 +173,44 @@ export function renderLists(root, ctx) {
 // Große Displays: Überfällig, Heute und die nächsten sieben Tage als drei Spalten nebeneinander.
 function renderDash(root, ctx, now, loading) {
   const today = filteredEntries(ctx.state, 'today', now).filter(({ item }) => !isOverdue(item, now));
-  const columns = [
+  const all = [
     ['overdue', t('home.filter.overdue'), filteredEntries(ctx.state, 'overdue', now)],
     ['today', t('due.today'), today],
     ['week', t('home.next7'), filteredEntries(ctx.state, 'week', now).filter(({ item }) => !isOverdue(item, now) && !isDueToday(item, now))],
   ];
+  // Filter "Wichtig": die Spalten zeigen nur ❗, dazu eine vierte Spalte für alles Wichtige ohne Datum oder später.
+  const important = filteredEntries(ctx.state, 'prio', now);
+  const onlyPrio = activeFilter === 'prio';
+  const shown = new Set(all.flatMap(([, , entries]) => entries.map(({ item }) => item)));
+  const columns = onlyPrio
+    ? [...all.map(([key, label, entries]) => [key, label, entries.filter(({ item }) => isPrio(item.summary))]), ['later', t('home.laterOrNone'), important.filter(({ item }) => !shown.has(item))]]
+    : all;
+  const openTotal = filteredEntries(ctx.state, 'open', now).length;
   root.append(
+    h(
+      'div',
+      { class: 'dash-filter' },
+      h(
+        'span',
+        { class: 'filter-seg' },
+        h(
+          'button',
+          {
+            class: 'filter-chip press',
+            type: 'button',
+            'aria-pressed': String(onlyPrio),
+            onclick: () => {
+              activeFilter = onlyPrio ? null : 'prio';
+              ctx.rerender();
+            },
+          },
+          h('span', { 'aria-hidden': 'true' }, '❗'),
+          t('home.filter.prio'),
+          h('span', { class: 'chip-count' }, String(important.length)),
+        ),
+      ),
+      h('span', { class: 'open-total' }, t('common.openCount', { n: openTotal })),
+    ),
     h(
       'div',
       { class: 'dash' },

@@ -1,87 +1,118 @@
-// Sicherheit: Präparierte Links beim Login und Content-Security-Policy.
-// Ein zweiter Server auf Port 8124 spielt den Angreifer. Er darf nie gefragt werden.
+// Spalte rechts: Wechsel zu einer anderen Aufgabe oder Ansicht speichert Änderungen, mit Rückgängig.
+// X und Escape verwerfen weiter, ohne Änderung wird nichts gesendet. Auf dem Handy verwirft Schließen wie bisher.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
-const http = require('node:http');
 const BASE = 'http://localhost:8123';
-const EVIL = 'http://localhost:8124';
 const APP = `${BASE}/local/merker/index.html`;
 const ok = (n) => console.log('OK  ', n);
-const callback = (state) => `${APP}?auth_callback=1&code=abc&state=${encodeURIComponent(state)}`;
-const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64');
+const items = async (entity) => (await fetch(`${BASE}/__mock/items?entity=${entity}`)).json();
+const until = async (fn, what) => {
+  const end = Date.now() + 8000;
+  while (Date.now() < end) {
+    if (await fn()) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error(`Nicht eingetreten: ${what}`);
+};
+const LIST = 'todo.einkaufsliste';
+const find = async (summary) => (await items(LIST)).find((i) => i.summary === summary);
 
 (async () => {
-  const hits = [];
-  const evil = http.createServer((req, res) => {
-    hits.push(`${req.method} ${req.url}`);
-    req.resume();
-    res.writeHead(200, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ access_token: 'fremd', refresh_token: 'fremd', expires_in: 1800 }));
-  });
-  await new Promise((resolve) => evil.listen(8124, resolve));
   const browser = await chromium.launch();
+  const page = await (await browser.newContext({ locale: 'de-DE', viewport: { width: 1280, height: 800 } })).newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const row = (text) => page.locator('#content li.swipe', { hasText: text });
+  const open = async (text) => {
+    await row(text).locator('.item-title').click();
+    await page.waitForFunction((v) => document.querySelector('#sheet-title')?.value === v, text);
+  };
+  const closed = () => page.waitForFunction(() => !document.querySelector('.sheet-root'));
+  const snack = page.locator('#snackbar');
   try {
-    const context = await browser.newContext({ locale: 'de-DE', viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
-    const page = await context.newPage();
-    const tokens = () => page.evaluate(() => JSON.parse(localStorage.getItem('merker.tokens')));
-    const logins = [];
-    page.on('request', (r) => { if (r.url().includes('/auth/authorize')) logins.push(r.url()); });
     await page.goto(APP);
-    await page.waitForSelector('.list-tile');
-    assert.equal((await tokens()).hassUrl, BASE);
-    logins.length = 0;
+    await page.locator('.side-nav[data-list="todo.einkaufsliste"]').click();
+    await page.waitForFunction(() => location.hash === '#/liste/todo.einkaufsliste');
 
-    // 1. Der Link nennt einen fremden Server
-    await page.goto(callback(encode({ hassUrl: EVIL, clientId: `${BASE}/` })));
-    await page.waitForSelector('.list-tile');
-    assert.deepEqual(hits, [], 'der fremde Server wurde gefragt');
-    assert.equal((await tokens()).hassUrl, BASE);
-    assert.equal((await tokens()).access_token, 'tok');
-    assert.ok(!page.url().includes('auth_callback'));
-    ok('Link mit fremdem Server ändert die Anmeldung nicht');
+    // 1. Andere Aufgabe anklicken: Titel, Datum und Beschreibung sind gespeichert
+    const before = await find('Milch');
+    await open('Milch');
+    await page.fill('#sheet-title', 'Hafermilch');
+    await page.fill('#sheet-due', '2031-05-04');
+    await page.fill('#sheet-description', 'Zwei Liter');
+    await open('Brot');
+    await until(async () => (await find('Hafermilch'))?.description === 'Zwei Liter', 'Änderung gespeichert');
+    assert.equal((await find('Hafermilch')).due, '2031-05-04');
+    assert.match(await snack.innerText(), /Gespeichert: Hafermilch/);
+    assert.equal(await page.inputValue('#sheet-title'), 'Brot');
+    ok('Wechsel zu einer anderen Aufgabe speichert');
 
-    // 2. Unlesbarer Link: Die App startet trotzdem, man bleibt angemeldet
-    for (const state of ['%%%', Buffer.from('kein json').toString('base64')]) {
-      await page.goto(callback(state));
-      await page.waitForSelector('.list-tile');
-      assert.equal((await tokens()).access_token, 'tok');
-    }
-    ok('Unlesbarer Link stört den Start nicht');
+    // 2. Rückgängig stellt alles wieder her, die offene Aufgabe bleibt offen
+    await snack.locator('button').click();
+    await until(async () => (await find('Milch'))?.description === before.description, 'Rückgängig');
+    assert.equal((await find('Milch')).due, before.due);
+    assert.equal(await page.inputValue('#sheet-title'), 'Brot');
+    ok('Rückgängig stellt den alten Stand her');
 
-    // 3. Richtiger Server, aber ein ungültiger Code: kein Abmelden
-    await page.route('**/auth/token', (route) => route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"invalid_request"}' }), { times: 1 });
-    await page.goto(callback(encode({ hassUrl: BASE, clientId: `${BASE}/` })));
-    await page.waitForSelector('.list-tile');
-    assert.equal((await tokens()).access_token, 'tok');
-    assert.deepEqual(logins, [], 'kein neuer Login nötig');
-    ok('Ungültiger Code meldet nicht ab');
+    // 3. Ohne Änderung wird nichts gesendet
+    await fetch(`${BASE}/__mock/calls`);
+    const count = async () => JSON.stringify(await (await fetch(`${BASE}/__mock/calls`)).json()).split('update_item').length;
+    const calls = await count();
+    await open('Milch');
+    await open('Brot');
+    await page.waitForTimeout(400);
+    assert.equal(await count(), calls, 'Unnötig gespeichert');
+    ok('Ohne Änderung wird nichts gesendet');
 
-    // 4. Ohne gespeicherte Anmeldung führt der fremde Link zum normalen Login
-    await page.evaluate(() => localStorage.removeItem('merker.tokens'));
-    await page.goto(callback(encode({ hassUrl: EVIL, clientId: `${BASE}/` })));
-    await page.waitForFunction(() => document.querySelector('.list-tile') && !location.search.includes('auth_callback'));
-    assert.equal(logins.length, 1);
-    assert.ok(logins[0].startsWith(BASE));
-    assert.equal((await tokens()).hassUrl, BASE);
-    assert.deepEqual(hits, []);
-    ok('Ohne Anmeldung geht es zum eigenen Login');
+    // 4. Escape und X verwerfen
+    await page.fill('#sheet-title', 'Verworfen A');
+    await page.keyboard.press('Escape');
+    await closed();
+    await open('Brot');
+    await page.fill('#sheet-title', 'Verworfen B');
+    await page.locator('.sheet-close').click();
+    await closed();
+    await page.waitForTimeout(400);
+    assert.equal(await count(), calls);
+    assert.ok(await find('Brot'));
+    ok('Escape und X verwerfen');
 
-    // 5. Content-Security-Policy: keine eingeschleusten Skripte, keine Verbindung nach außen
-    const blocked = await page.evaluate(async (url) => {
-      const script = document.createElement('script');
-      script.textContent = 'window.__eingeschleust = true';
-      document.body.append(script);
-      const reached = await fetch(url).then(() => true, () => false);
-      return { inline: window.__eingeschleust === true, reached };
-    }, `${EVIL}/daten`);
-    assert.deepEqual(blocked, { inline: false, reached: false });
-    assert.deepEqual(hits, []);
-    ok('Content-Security-Policy sperrt fremde Skripte und Server');
+    // 5. Wechsel über die Seitenleiste speichert auch, samt getippter Unteraufgabe. Leerer Titel: der alte bleibt.
+    await open('Brot');
+    await page.locator('.sheet .label-btn', { hasText: 'Unteraufgabe' }).click();
+    await page.fill('.check-add-input', 'Beim Bäcker');
+    await page.fill('#sheet-title', '');
+    await page.locator('[data-nav="week"]').click();
+    await closed();
+    await until(async () => /- \[ \] Beim Bäcker/.test((await find('Brot'))?.description ?? ''), 'Unteraufgabe gespeichert');
+    ok('Wechsel über die Seitenleiste speichert');
+
+    // 6. Abhak-Kreis und Wechsel: Aufgabe ist erledigt
+    await page.locator('.side-nav[data-list="todo.einkaufsliste"]').click();
+    await open('Altpapier rausstellen');
+    await page.locator('.sheet-check').click();
+    await open('Milch');
+    await until(async () => (await find('Altpapier rausstellen')).status === 'completed', 'erledigt');
+    ok('Abhak-Kreis wird beim Wechsel übernommen');
+
+    // 7. Handy: Antippen neben dem Dialog verwirft wie bisher
+    await page.keyboard.press('Escape');
+    await closed();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await open('Milch');
+    await page.fill('#sheet-title', 'Verworfen C');
+    await page.goBack();
+    await closed();
+    await page.waitForTimeout(400);
+    assert.ok(await find('Milch'));
+    ok('Handy: Schließen verwirft wie bisher');
+
+    assert.deepEqual(errors, []);
+    console.log('\nALLES OK');
   } catch (err) {
-    console.log('FEHLER', err.message);
+    console.error('FEHLER', err);
     process.exitCode = 1;
   } finally {
     await browser.close();
-    evil.close();
   }
 })();

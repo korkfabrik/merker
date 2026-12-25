@@ -4025,6 +4025,13 @@ mark.hit {
     align-items: start;
   }
 
+  .dash-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 16px 8px;
+  }
+
   .dash-col {
     min-width: 0;
     padding: 8px 6px 6px;
@@ -4164,6 +4171,26 @@ mark.hit {
   opacity: 0.4;
 }
 
+.board-col .swipe {
+  -webkit-touch-callout: none;
+}
+
+/* Kopie unter dem Finger beim Ziehen in eine andere Spalte */
+.board-ghost {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.board-ghost .item {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-radius: var(--radius-card);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+}
+
 .board-input {
   width: 100%;
   min-height: 44px;
@@ -4207,4 +4234,10 @@ mark.hit {
 :where(:root[data-theme='dark']) .side-dot,
 :where(:root[data-theme='dark']) .board-head .side-dot {
   background: hsl(var(--lh, 215) 65% 62%);
+}
+
+/* Karten in Spalten: der Rand der Spalte reicht, ein zweiter kostet nur Platz für den Titel */
+.dash-col .swipe,
+.board-col .swipe {
+  margin-inline: 0;
 }

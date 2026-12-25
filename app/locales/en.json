@@ -78,6 +78,7 @@
   "home.filter.week": "This week",
   "home.filterEmpty": "Nothing for this filter.",
   "home.filterLabel": "Filters and counters",
+  "home.laterOrNone": "Later or no date",
   "home.lists": "Lists",
   "home.listsLoading": "Loading lists …",
   "home.newList": "+ New list",
@@ -409,6 +410,7 @@
     "one": "{n} task is back, but open",
     "other": "{n} tasks are back, but open"
   },
+  "toast.savedNamed": "Saved: {name}",
   "toast.syncFailed": {
     "one": "{n} change could not be applied",
     "other": "{n} changes could not be applied"

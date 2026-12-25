@@ -1,7 +1,7 @@
 // Bearbeiten-Dialog (Bottom Sheet) für einen Eintrag. Eigene Adresse: #/liste/<entity>/<uid>.
 // Das Sheet wird nur einmal gebaut. Spätere Änderungen im Store zeichnen es nicht neu, getippter Text bleibt erhalten.
 import { h, icon, tabThroughFields, keepTyping, keepKeyboard } from './ui.js';
-import { stripPrio, isPrio, withPrio, parseDue, withTimeOf, isCompleted, parseChecklist, splitChecklist, joinChecklist, toggleChecklistLine, addChecklistLine, setChecklistText, removeLine, insertLine, moveChecklistLine, moveChecklistLineToEnd, getRecurrence, stripRecurrence, setRecurrence, RECURRENCES, recurrenceLabel } from './rules.js';
+import { stripPrio, isPrio, withPrio, parseDue, dueValue, withTimeOf, isCompleted, parseChecklist, splitChecklist, joinChecklist, toggleChecklistLine, addChecklistLine, setChecklistText, removeLine, insertLine, moveChecklistLine, moveChecklistLineToEnd, getRecurrence, stripRecurrence, setRecurrence, RECURRENCES, recurrenceLabel } from './rules.js';
 import { attachReorder } from './reorder.js';
 import { recurrenceButton } from './recurfield.js';
 import { attachSwipe } from './swipe.js';
@@ -20,6 +20,7 @@ export class ItemSheet {
   #leaving = false;
   #moving = false;
   #missingKey = null;
+  #edited = null; // liefert Liste, Aufgabe und Felder des offenen Dialogs
   // Escape schließt nur den obersten Dialog (eine Auswahl darüber schließt sich selbst)
   #onKey = (event) => {
     if (event.key !== 'Escape') return;
@@ -43,6 +44,7 @@ export class ItemSheet {
   sync(route, state, base = null) {
     if (route.name === 'item' && !this.#root) this.#popup = base === 'board';
     if (route.name !== 'item') {
+      this.#autosave(state);
       this.#close();
       return;
     }
@@ -59,6 +61,7 @@ export class ItemSheet {
       }
       return;
     }
+    this.#autosave(state);
     if (!item || !list.features.update) {
       if (this.#missingKey !== key) {
         this.#missingKey = key;
@@ -82,7 +85,47 @@ export class ItemSheet {
     this.#root.remove();
     this.#root = null;
     this.#key = null;
+    this.#edited = null;
     this.#leaving = false;
+  }
+
+  // Spalte rechts: wechselt man einfach zu einer anderen Aufgabe oder Ansicht, werden Änderungen gespeichert, mit Rückgängig.
+  // X, Escape und Löschen gehen über #leave und verwerfen wie bisher. Fenster (Handy, "Nebeneinander") auch.
+  #autosave(state) {
+    if (!this.#edited || this.#leaving || !this.#root?.classList.contains('side')) return;
+    const { list, item, fields } = this.#edited();
+    this.#edited = null;
+    // Verglichen wird mit dem aktuellen Stand: Unteraufgaben sind schon gespeichert, die Aufgabe kann inzwischen weg sein.
+    const current = state.items[list.id]?.find((entry) => entry.uid === item.uid);
+    if (!current) return;
+    const changes = this.#changes(item, fields, true);
+    const same = { summary: current.summary, description: current.description || null, due: dueValue(current.due) };
+    const previous = {};
+    for (const key of Object.keys(changes)) {
+      if (changes[key] === same[key]) delete changes[key];
+      else previous[key] = same[key];
+    }
+    const completed = fields.done ? fields.done.getAttribute('aria-pressed') === 'true' : isCompleted(item);
+    const statusChanged = completed !== isCompleted(item) && completed !== isCompleted(current);
+    const changed = Object.keys(changes).length > 0;
+    if (!changed && !statusChanged) return;
+    // Erst nach dem laufenden Zeichnen: Speichern ändert den Stand und zeichnet selbst neu
+    queueMicrotask(async () => {
+      try {
+        const saving = changed ? this.repo.updateItem(list.id, item.uid, changes) : null;
+        if (changed && !statusChanged) {
+          this.toast.show(t('toast.savedNamed', { name: stripPrio(changes.summary ?? current.summary) }), {
+            oneLine: true,
+            actionLabel: t('common.undo'),
+            onAction: () => this.repo.updateItem(list.id, item.uid, previous).catch((err) => this.toast.show(t('toast.notRestored', { error: errorText(err) }), { error: true })),
+          });
+        }
+        await saving;
+        if (statusChanged) await completeWithUndo(this, list, { ...current, ...changes }, completed);
+      } catch (err) {
+        this.#fail(err);
+      }
+    });
   }
 
   #fail(err) {
@@ -355,10 +398,14 @@ export class ItemSheet {
     );
 
     title.addEventListener('input', () => (save.disabled = title.value.trim() === ''));
+    const fields = { title, prio, description, descriptionText: description ? currentDescription : null, due, originalDue, recurrence: recurrence?.state ?? null, done };
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      this.#save(list, item, { title, prio, description, descriptionText: description ? currentDescription : null, due, originalDue, recurrence: recurrence?.state ?? null, done });
+      this.#save(list, item, fields);
     });
+    // Eine getippte, noch nicht hinzugefügte Unteraufgabe geht beim automatischen Speichern mit
+    const withTypedSub = () => (addInput.value.trim() ? addChecklistLine(currentDescription(), addInput.value.trim()) : currentDescription());
+    this.#edited = () => ({ list, item, fields: { ...fields, descriptionText: description ? withTypedSub : null } });
 
     const scrim = h('div', { class: 'sheet-scrim', onclick: () => this.#leave() });
     this.#root = h('div', { class: 'sheet-root item-sheet' + (this.#side() ? ' side' : '') + (switching ? ' open instant' : '') }, scrim, form);
@@ -384,9 +431,9 @@ export class ItemSheet {
     })().catch((err) => this.#fail(err));
   }
 
-  // Was sich im Dialog geändert hat. null, wenn der Titel leer ist.
-  #changes(item, fields) {
-    const text = fields.title.value.trim();
+  // Was sich im Dialog geändert hat. null, wenn der Titel leer ist (keepTitle: dann bleibt der alte Titel).
+  #changes(item, fields, keepTitle = false) {
+    const text = fields.title.value.trim() || (keepTitle ? stripPrio(item.summary) : '');
     if (!text) return null;
     const summary = fields.prio.getAttribute('aria-pressed') === 'true' ? withPrio(text) : stripPrio(text) || text;
     const changes = {};

@@ -31,7 +31,8 @@ function swipeLook(prefix, action, far) {
   return `--sw-${prefix}-bg:var(--${bg});--sw-${prefix}-fg:var(--${fg});--sw-${prefix}-glyph:var(--g-${glyph})`;
 }
 
-export function attachLongPress(row, onLongPress) {
+// touch = false: nur Rechtsklick, das Halten mit dem Finger übernimmt jemand anderes (Ziehen in "Nebeneinander")
+export function attachLongPress(row, onLongPress, { touch = true } = {}) {
   let timer = null;
   let start = null;
   let firedAt = 0;
@@ -45,7 +46,7 @@ export function attachLongPress(row, onLongPress) {
     timer = null;
   };
   row.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse') return;
+    if (event.pointerType === 'mouse' || !touch) return;
     start = { x: event.clientX, y: event.clientY };
     cancel();
     timer = setTimeout(fire, 550);
@@ -233,7 +234,7 @@ export function itemRow(item, list, ctx, now, opts = {}) {
     row.setAttribute('style', looks.join(';'));
     attachSwipe(row, content, handlers);
     // Lange drücken (Handy) oder Rechtsklick (PC): neues Datum ohne den Dialog
-    if (list.features.dueDate && !done) attachLongPress(row, () => snoozeWithUndo(ctx, list, item).catch(() => {}));
+    if (list.features.dueDate && !done) attachLongPress(row, () => snoozeWithUndo(ctx, list, item).catch(() => {}), { touch: !opts.boardDrag });
   }
   return row;
 }
