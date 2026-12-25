@@ -52,9 +52,9 @@ Merker only offers what the integration behind a list supports. A read-only list
 
 To update, replace the files. Merker shows "Version … available" and reloads on tap.
 
-### Automatic updates from GitHub
+### Updates from GitHub
 
-`ha/merker_update.sh` downloads the latest version from this repository into `/config/www/merker` and keeps the previous version as a backup. Together with the GitHub integration in Home Assistant, Merker updates itself whenever a new commit lands on `main`. Step by step guide (German): [ha/EINRICHTEN.md](ha/EINRICHTEN.md). The short version:
+`ha/merker_update.sh` downloads the latest version from this repository into `/config/www/merker` and keeps the previous version as a backup. Together with the GitHub integration in Home Assistant, you get a notification for every new commit on `main` and install it with a tap. Nothing is installed without you. Step by step guide (German): [ha/EINRICHTEN.md](ha/EINRICHTEN.md). The short version:
 
 ```yaml
 # configuration.yaml
@@ -62,7 +62,7 @@ shell_command:
   merker_update: "sh /config/scripts/merker_update.sh"
 ```
 
-Then call `shell_command.merker_update` from a script, a button or an automation.
+Then call `shell_command.merker_update` from a script or a button.
 
 ## Privacy and security
 

@@ -52,9 +52,9 @@ Merker bietet nur an, was die Integration hinter einer Liste kann. Eine Liste nu
 
 Für ein Update die Dateien ersetzen. Merker zeigt dann "Version … verfügbar" und lädt per Tipp neu.
 
-### Automatische Updates aus GitHub
+### Updates aus GitHub
 
-`ha/merker_update.sh` holt die neueste Version aus diesem Repository nach `/config/www/merker` und behält die vorige als Sicherung. Zusammen mit der GitHub-Integration in Home Assistant aktualisiert sich Merker von selbst, sobald ein neuer Commit auf `main` landet. Anleitung Schritt für Schritt: [ha/EINRICHTEN.md](ha/EINRICHTEN.md).
+`ha/merker_update.sh` holt die neueste Version aus diesem Repository nach `/config/www/merker` und behält die vorige als Sicherung. Zusammen mit der GitHub-Integration in Home Assistant bekommst du bei jedem neuen Commit auf `main` eine Nachricht und installierst ihn per Tipp. Ohne dich ändert sich nichts. Anleitung Schritt für Schritt: [ha/EINRICHTEN.md](ha/EINRICHTEN.md).
 
 ## Datenschutz und Sicherheit
 

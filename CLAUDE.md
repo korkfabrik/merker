@@ -19,7 +19,7 @@ Merker ist eine PWA für die To-do-Listen aus Home Assistant (HA). Sie liegt auf
 - `scripts/version.sh 1.2.3` setzt die Version, `scripts/zip.sh` baut ein Zip nur mit der App.
 - `npm run screenshots` erzeugt die Bilder für die READMEs (`docs/screenshots/de` und `en`) mit den Beispieldaten aus `scripts/demo-data.mjs`. Nach sichtbaren Änderungen an der App neu erzeugen.
 - `README.md` (Englisch) und `README.de.md` (Deutsch) beschreiben die App für andere Nutzer. Neue Funktionen in beiden ergänzen.
-- `ha/`: Skript und Anleitung, mit denen HA die neueste Version von `main` holt.
+- `ha/`: Skript und Anleitung, mit denen HA neue Commits auf `main` meldet und die neueste Version auf Knopfdruck holt. Nie von selbst installieren (Sicherheit).
 
 ## Bei jeder Änderung an der App
 
