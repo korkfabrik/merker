@@ -27,7 +27,7 @@ for t in e2e35 e2e40; do
   MERKER_DIR="$copy" e2e "$t"
   rm -rf "$copy"
 done
-for t in assets rules links i18n multiline rules2 queue shop modules repository; do
+for t in assets rules links i18n multiline rules2 queue shop modules repository update; do
   node "$t.test.mjs" 2>&1 | tail -1
   [ "${PIPESTATUS[0]}" = "0" ] || failed=1
 done

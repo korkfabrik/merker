@@ -6,7 +6,7 @@ Du brauchst Zugriff auf die Dateien in `/config`, zum Beispiel mit dem Add-on "F
 
 ## 1. Skript ablegen
 
-Im Ordner `/config` einen Ordner `scripts` anlegen (falls noch nicht da). Darin die Datei `merker_update.sh` anlegen und den Inhalt von `ha/merker_update.sh` aus diesem Repository hineinkopieren (auf GitHub die Datei öffnen, "Raw", alles kopieren). Oben steht `REPO="korkfabrik/merker"`. Bei einem anderen Repository-Namen dort anpassen.
+Im Ordner `/config` einen Ordner `scripts` anlegen (falls noch nicht da). Darin die Datei `merker_update.sh` anlegen und den Inhalt von `ha/merker_update.sh` aus diesem Repository hineinkopieren (auf GitHub die Datei öffnen, "Raw", alles kopieren). Dieses Skript aktualisiert sich nicht selbst. Ändert es sich hier, die Datei in HA noch einmal ersetzen. Oben steht `REPO="korkfabrik/merker"`. Bei einem anderen Repository-Namen dort anpassen.
 
 Der Ordner `/config/www` wird beim ersten Lauf angelegt, falls es ihn noch nicht gibt.
 
@@ -32,7 +32,17 @@ alias: Merker aktualisieren
 mode: single
 sequence:
   - action: shell_command.merker_update
+    response_variable: result
+    continue_on_error: true
+  - action: notify.mobile_app_DEIN_HANDY
+    data:
+      title: Merker
+      message: >-
+        {% if result is defined and result.returncode == 0 %}✅ {{ result.stdout }}
+        {% else %}⚠️ Update fehlgeschlagen: {{ (result.stderr or result.stdout) if result is defined else 'keine Antwort' }}{% endif %}
 ```
+
+`DEIN_HANDY` durch den Namen deines Handys ersetzen (Entwicklerwerkzeuge → Aktionen, Suche nach `mobile_app`). Ohne Nachricht den zweiten Schritt (`notify…`) löschen.
 
 Speichern. Die Entität heißt `script.merker_aktualisieren` und lässt sich als Knopf aufs Dashboard legen.
 
@@ -101,29 +111,13 @@ Hat der Sensor kein Attribut `sha`, die Zeile `attribute: sha` löschen. Dann l�
 
 Die Integration fragt GitHub regelmäßig ab. Die Nachricht kommt deshalb einige Minuten nach dem Push. Ob die Automation gelaufen ist: Automation öffnen → ⋮ → "Traces".
 
-## Optional: Ergebnis aufs Handy
-
-Im Skript aus Schritt 3 die `sequence` so erweitern. `mobile_app_DEIN_HANDY` durch den Dienst deines Handys ersetzen (Entwicklerwerkzeuge → Aktionen, Suche nach `mobile_app`):
-
-```yaml
-sequence:
-  - action: shell_command.merker_update
-    response_variable: result
-    continue_on_error: true
-  - action: notify.mobile_app_DEIN_HANDY
-    data:
-      title: Merker
-      message: >-
-        {% if result is defined and result.returncode == 0 %}{{ result.stdout }}
-        {% else %}Update fehlgeschlagen: {{ (result.stderr or result.stdout) if result is defined else 'keine Antwort' }}{% endif %}
-```
-
 ## Privates Repository
 
 Ist das Repository privat, braucht das Skript einen Token mit Leserecht: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token. Repository access: nur dieses Repository. Permissions: Contents = Read-only. Den Token als einzige Zeile in `/config/.merker_github_token` schreiben. Die GitHub-Integration sieht ein privates Repository nicht. Dann statt Schritt 4 und 5 das Skript von Hand starten.
 
 ## Fehler
 
+- "Version passt nicht": Auf `main` stimmen die Nummern in `version.js` und `sw.js` nicht überein. Die installierte App bleibt, wie sie war.
 - "Not a valid option at sequence": YAML eines Skripts im Automations-Editor eingefügt. Reiter **Skripte** nehmen.
 - "Not a valid icon": Zeile `icon:` löschen oder ein Symbol im visuellen Editor wählen.
 - `shell_command.merker_update` fehlt bei den Aktionen: Neustart nach Schritt 2 vergessen oder Einrückung in `configuration.yaml` falsch.
@@ -131,4 +125,4 @@ Ist das Repository privat, braucht das Skript einen Token mit Leserecht: GitHub 
 
 ## Zurück zur vorigen Version
 
-Die vorige Version liegt nach jedem Update unter `/config/merker_backup`. Zurück: Ordner `/config/www/merker` löschen und `/config/merker_backup` dorthin umbenennen.
+Die vorige Version liegt nach jedem Update unter `/config/merker_backup`. Läuft das Skript noch einmal, ohne dass es etwas Neues gibt, meldet es "ist schon installiert" und lässt die Sicherung in Ruhe. Zurück: Ordner `/config/www/merker` löschen und `/config/merker_backup` dorthin umbenennen.
